@@ -1,7 +1,10 @@
 """Passive HTTP security-header inspection over HTTPS."""
 
+import ssl
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+
+import certifi
 
 
 SECURITY_HEADERS = {
@@ -35,7 +38,8 @@ def inspect_http_security_headers(host: str, timeout: float = 5) -> dict:
     )
     try:
         try:
-            response = urlopen(request, timeout=timeout)
+            context = ssl.create_default_context(cafile=certifi.where())
+            response = urlopen(request, timeout=timeout, context=context)
         except HTTPError as error:
             # Error status responses still carry useful response headers.
             response = error
