@@ -373,7 +373,7 @@ def main():
             output_path.parent.mkdir(parents=True, exist_ok=True)
             with output_path.open("w", encoding="utf-8") as report_file:
                 json.dump(report, report_file, indent=4, ensure_ascii=False)
-                report_file.write("\\n")
+                report_file.write("\n")
         except OSError as error:
             console.print(f"[bold red]Could not save JSON report:[/bold red] {error}")
             logger.error("Could not save JSON report: %s", error)
