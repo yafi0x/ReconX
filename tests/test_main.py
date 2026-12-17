@@ -291,3 +291,33 @@ def test_main_returns_error_when_subdomain_discovery_fails(
     result = main_module.main()
 
     assert result == 1
+
+def test_main_runs_tls_inspection(monkeypatch, cli_dependencies):
+    monkeypatch.setattr(
+        sys, "argv", ["reconx", "--target", "example.com", "--tls"]
+    )
+    lookup = Mock(return_value={"host": "example.com", "is_expired": False})
+    monkeypatch.setattr(main_module, "inspect_tls_certificate", lookup)
+
+    result = main_module.main()
+
+    assert result == 0
+    lookup.assert_called_once_with("example.com", timeout=5)
+    report_path = main_module.Path(main_module.load_config.return_value["output_dir"]) / "example.com-tls.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert report["module"] == "TLS certificate inspection"
+    assert report["tls"]["is_expired"] is False
+
+
+def test_main_returns_error_when_tls_inspection_fails(
+    monkeypatch, cli_dependencies
+):
+    monkeypatch.setattr(
+        sys, "argv", ["reconx", "--target", "example.com", "--tls"]
+    )
+    lookup = Mock(side_effect=main_module.TLSInspectionError("connection failed"))
+    monkeypatch.setattr(main_module, "inspect_tls_certificate", lookup)
+
+    result = main_module.main()
+
+    assert result == 1
