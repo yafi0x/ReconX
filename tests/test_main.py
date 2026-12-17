@@ -101,3 +101,44 @@ def test_main_help_displays_usage(monkeypatch, capsys):
     assert exc_info.value.code == 0
     assert "usage:" in captured.out.lower()
     assert "--target" in captured.out
+
+
+
+def test_main_runs_dns_lookup_for_domain(monkeypatch, cli_dependencies):
+    monkeypatch.setattr(
+        sys, "argv", ["reconx", "--target", "example.com", "--dns"]
+    )
+    lookup = Mock(return_value={"A": ["192.0.2.1"], "AAAA": [], "MX": [], "NS": [], "TXT": []})
+    monkeypatch.setattr(main_module, "lookup_dns_records", lookup)
+
+    result = main_module.main()
+
+    assert result == 0
+    lookup.assert_called_once_with("example.com", timeout=5)
+
+
+def test_main_rejects_ip_for_dns_lookup(monkeypatch, cli_dependencies):
+    monkeypatch.setattr(
+        sys, "argv", ["reconx", "--target", "192.0.2.1", "--dns"]
+    )
+    lookup = Mock()
+    monkeypatch.setattr(main_module, "lookup_dns_records", lookup)
+
+    result = main_module.main()
+
+    assert result == 1
+    lookup.assert_not_called()
+
+
+def test_main_returns_error_when_dns_lookup_fails(
+    monkeypatch, cli_dependencies
+):
+    monkeypatch.setattr(
+        sys, "argv", ["reconx", "--target", "example.com", "--dns"]
+    )
+    lookup = Mock(side_effect=main_module.DNSLookupError("resolver timed out"))
+    monkeypatch.setattr(main_module, "lookup_dns_records", lookup)
+
+    result = main_module.main()
+
+    assert result == 1
