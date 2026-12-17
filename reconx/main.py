@@ -18,6 +18,7 @@ from reconx.subdomain_discovery import (
     SubdomainDiscoveryError, discover_subdomains,
 )
 from reconx.tls_inspection import TLSInspectionError, inspect_tls_certificate
+from reconx.reporting import save_html_report
 
 
 console = Console()
@@ -199,6 +200,13 @@ def main():
             return 1
 
         console.print(f"[green]JSON report saved:[/green] {output_path}")
+        try:
+            html_path = save_html_report(report, output_path)
+        except OSError as error:
+            console.print(f"[bold red]Could not save HTML report:[/bold red] {error}")
+            logger.error("Could not save HTML report: %s", error)
+            return 1
+        console.print(f"[green]HTML report saved:[/green] {html_path}")
         logger.info("DNS lookup completed for %s", target)
 
 
@@ -255,6 +263,13 @@ def main():
             return 1
 
         console.print(f"[green]JSON report saved:[/green] {output_path}")
+        try:
+            html_path = save_html_report(report, output_path)
+        except OSError as error:
+            console.print(f"[bold red]Could not save HTML report:[/bold red] {error}")
+            logger.error("Could not save HTML report: %s", error)
+            return 1
+        console.print(f"[green]HTML report saved:[/green] {html_path}")
         logger.info("Passive subdomain discovery completed for %s", target)
 
 
@@ -302,6 +317,13 @@ def main():
             return 1
 
         console.print(f"[green]JSON report saved:[/green] {output_path}")
+        try:
+            html_path = save_html_report(report, output_path)
+        except OSError as error:
+            console.print(f"[bold red]Could not save HTML report:[/bold red] {error}")
+            logger.error("Could not save HTML report: %s", error)
+            return 1
+        console.print(f"[green]HTML report saved:[/green] {html_path}")
         logger.info("TLS inspection completed for %s", target)
 
     if args.whois:
@@ -353,6 +375,13 @@ def main():
             return 1
 
         console.print(f"[green]JSON report saved:[/green] {output_path}")
+        try:
+            html_path = save_html_report(report, output_path)
+        except OSError as error:
+            console.print(f"[bold red]Could not save HTML report:[/bold red] {error}")
+            logger.error("Could not save HTML report: %s", error)
+            return 1
+        console.print(f"[green]HTML report saved:[/green] {html_path}")
         logger.info("WHOIS lookup completed for %s", target)
 
     logger.info("ReconX initialized successfully")
