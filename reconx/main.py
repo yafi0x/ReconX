@@ -512,4 +512,13 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        console.print("\n[yellow]ReconX interrupted by user.[/yellow]")
+        sys.exit(130)
+    except Exception:
+        logger = setup_logger()
+        logger.exception("Unexpected application error")
+        console.print("[bold red]Unexpected error. Check reports/reconx.log[/bold red]")
+        sys.exit(1)
