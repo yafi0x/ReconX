@@ -57,3 +57,11 @@ Sends an HTTPS GET request to the target's root path and checks for these respon
 The response body is not stored. Redirects are followed, and the checks apply to the final response. HTTP error responses can still provide headers for inspection.
 
 A header being present does not guarantee that its value is configured securely. Review values in context.
+
+## Web technology fingerprinting
+
+Option: `--tech`
+
+Makes one HTTPS GET request to the target's root page and inspects a bounded response body (up to 1 MB), response headers, and common HTML/resource signatures. It can identify clues associated with technologies such as WordPress, Drupal, Joomla, React, Next.js, Vue.js, Angular, jQuery, Bootstrap, Tailwind CSS, Google Analytics, Cloudflare, Nginx, and Apache.
+
+Findings include a category, confidence estimate, and the evidence that triggered the match. Fingerprinting is heuristic: technologies can be hidden, customized, or falsely indicated by cached/third-party content. An unrecognized result does not prove a technology is absent. Redirects that leave HTTPS are rejected. No brute-force paths or vulnerability tests are performed.
