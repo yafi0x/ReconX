@@ -12,6 +12,7 @@ on:
       - ".github/workflows/build-desktop.yml"
       - "config/settings.json"
       - "reconx/*.py"
+      - "reconx-logo-1024.png"
 
 permissions:
   contents: read
@@ -33,7 +34,11 @@ jobs:
       - name: Install desktop dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements-gui.txt pyinstaller
+          python -m pip install -r requirements-gui.txt pyinstaller pillow
+
+      - name: Generate Windows application icon
+        run: |
+          python -c "from PIL import Image; Image.open('reconx-logo-1024.png').convert('RGBA').save('reconx.ico', format='ICO', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])"
 
       - name: Run existing test suite
         run: python -m pytest -v
@@ -46,7 +51,7 @@ jobs:
 
       - name: Build standalone desktop executable
         run: |
-          pyinstaller --noconfirm --clean --onefile --windowed --name ReconX-Desktop --add-data "config/settings.json;config" --add-data "reconx-logo-1024.png;." --collect-all PySide6 --collect-all shiboken6 --collect-all dns --collect-all whois --collect-all certifi reconx/gui.py
+          pyinstaller --noconfirm --clean --onefile --windowed --name ReconX-Desktop --icon reconx.ico --add-data "config/settings.json;config" --add-data "reconx-logo-1024.png;." --collect-all PySide6 --collect-all shiboken6 --collect-all dns --collect-all whois --collect-all certifi reconx/gui.py
 
       - name: Package desktop application
         shell: pwsh
