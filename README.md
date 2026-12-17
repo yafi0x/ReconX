@@ -15,11 +15,16 @@
   <img src="https://img.shields.io/badge/Status-In_Development-orange?style=for-the-badge">
 </p>
 
-**A Modular Python Reconnaissance and Automation Toolkit**
+<p align="center">
+  <strong>Discover. Analyze. Understand.</strong>
+  <br>
+  A modular Python reconnaissance and automation toolkit.
+</p>
 
-ReconX is an educational cybersecurity project designed to automate reconnaissance tasks through a modular Python architecture.
-
-The project focuses on building practical skills in Python development, network reconnaissance, security automation, and structured reporting.
+<p align="center">
+  ReconX brings essential reconnaissance workflows into one organized,
+  extensible command-line tool built for learning and authorized security testing.
+</p>
 
 ## Features
 
