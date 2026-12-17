@@ -1,4 +1,3 @@
-
 import argparse
 import sys
 
@@ -45,10 +44,6 @@ def display_status(target, config):
     table.add_row("Version", config["version"])
     table.add_row("Timeout", str(config["timeout"]))
     table.add_row("Max threads", str(config["max_threads"]))
-    table.add_row(
-        "Authorized targets only",
-        str(config["authorized_only"])
-    )
     table.add_row("Output directory", config["output_dir"])
 
     console.print(table)
