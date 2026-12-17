@@ -29,10 +29,15 @@ def test_lookup_dns_records_formats_supported_record_types(monkeypatch):
         "TXT": [SimpleNamespace(to_text=lambda: '"v=spf1 -all"')],
     }
 
+    class Answer(list):
+        @property
+        def rrset(self):
+            return self
+
     resolver = Mock()
-    resolver.resolve.side_effect = lambda domain, record_type, **kwargs: answers[
-        record_type
-    ]
+    resolver.resolve.side_effect = lambda domain, record_type, **kwargs: Answer(
+        answers[record_type]
+    )
     monkeypatch.setattr(dns_lookup.dns.resolver, "Resolver", Mock(return_value=resolver))
 
     result = dns_lookup.lookup_dns_records("example.com", timeout=3)
