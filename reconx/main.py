@@ -1,4 +1,5 @@
 import argparse
+import ipaddress
 import sys
 
 from rich.console import Console
@@ -8,6 +9,7 @@ from rich.table import Table
 from reconx.validator import validate_target
 from reconx.config import load_config
 from reconx.logger import setup_logger
+from reconx.dns_lookup import DNSLookupError, lookup_dns_records
 
 
 console = Console()
@@ -49,6 +51,25 @@ def display_status(target, config):
     console.print(table)
 
 
+def display_dns_results(results):
+    table = Table(title="DNS Records")
+
+    table.add_column("Record Type", style="cyan")
+    table.add_column("Value", style="green")
+
+    found_records = False
+    for record_type, records in results.items():
+        if records:
+            found_records = True
+            for record in records:
+                table.add_row(record_type, record)
+
+    if found_records:
+        console.print(table)
+    else:
+        console.print("[yellow]No DNS records found for this target.[/yellow]")
+
+
 def main():
     parser = argparse.ArgumentParser(
         prog="reconx",
@@ -60,6 +81,12 @@ def main():
         "--target",
         required=True,
         help="Domain or IP address you are authorized to assess."
+    )
+
+    parser.add_argument(
+        "--dns",
+        action="store_true",
+        help="Look up A, AAAA, MX, NS, and TXT records for the target domain.",
     )
 
     args = parser.parse_args()
@@ -98,6 +125,27 @@ def main():
     )
 
     display_status(target, config)
+
+    if args.dns:
+        try:
+            ipaddress.ip_address(target)
+        except ValueError:
+            pass
+        else:
+            console.print(
+                "[bold red]DNS lookup requires a domain name, not an IP address.[/bold red]"
+            )
+            return 1
+
+        try:
+            dns_results = lookup_dns_records(target, timeout=config["timeout"])
+        except DNSLookupError as error:
+            console.print(f"[bold red]DNS lookup failed:[/bold red] {error}")
+            logger.error("DNS lookup failed: %s", error)
+            return 1
+
+        display_dns_results(dns_results)
+        logger.info("DNS lookup completed for %s", target)
 
     logger.info("ReconX initialized successfully")
     logger.info("Target validated: %s", target)
