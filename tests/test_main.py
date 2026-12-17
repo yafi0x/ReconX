@@ -245,3 +245,49 @@ def test_main_returns_error_when_whois_lookup_fails(
     result = main_module.main()
 
     assert result == 1
+
+
+
+def test_main_runs_passive_subdomain_discovery(monkeypatch, cli_dependencies):
+    monkeypatch.setattr(
+        sys, "argv", ["reconx", "--target", "example.com", "--subdomains"]
+    )
+    lookup = Mock(return_value=["www.example.com", "mail.example.com"])
+    monkeypatch.setattr(main_module, "discover_subdomains", lookup)
+
+    result = main_module.main()
+
+    assert result == 0
+    lookup.assert_called_once_with("example.com", timeout=5)
+    report_path = main_module.Path(main_module.load_config.return_value["output_dir"]) / "example.com-subdomains.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert report["module"] == "Passive subdomain discovery"
+    assert report["source"] == "crt.sh (Certificate Transparency)"
+    assert report["subdomains"] == ["www.example.com", "mail.example.com"]
+
+
+def test_main_rejects_ip_for_subdomain_discovery(monkeypatch, cli_dependencies):
+    monkeypatch.setattr(
+        sys, "argv", ["reconx", "--target", "192.0.2.1", "--subdomains"]
+    )
+    lookup = Mock()
+    monkeypatch.setattr(main_module, "discover_subdomains", lookup)
+
+    result = main_module.main()
+
+    assert result == 1
+    lookup.assert_not_called()
+
+
+def test_main_returns_error_when_subdomain_discovery_fails(
+    monkeypatch, cli_dependencies
+):
+    monkeypatch.setattr(
+        sys, "argv", ["reconx", "--target", "example.com", "--subdomains"]
+    )
+    lookup = Mock(side_effect=main_module.SubdomainDiscoveryError("service unavailable"))
+    monkeypatch.setattr(main_module, "discover_subdomains", lookup)
+
+    result = main_module.main()
+
+    assert result == 1
