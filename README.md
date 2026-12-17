@@ -68,7 +68,7 @@ The DNS lookup feature retrieves A, AAAA, MX, NS, and TXT records for a domain.
 - Command-line interface powered by Rich
 - Domain and IP address validation
 - DNS record lookup for A, AAAA, MX, NS, and TXT records
-- WHOIS domain-registration information lookup
+- WHOIS domain-registration information lookup\n- TLS certificate inspection (issuer, SANs, validity, expiry, fingerprint, TLS version, and cipher)\n- Automatic JSON reports for TLS inspection results
 - Automatic JSON reports for DNS lookup results, with a custom output path option
 - JSON-based configuration management
 - Application logging
@@ -102,7 +102,7 @@ ReconX/
 │   ├── main.py
 │   ├── validator.py
 │   ├── dns_lookup.py
-│   ├── whois_lookup.py
+│   ├── whois_lookup.py\n│   ├── subdomain_discovery.py\n│   ├── tls_inspection.py
 │   ├── config.py
 │   └── logger.py
 ├── reports/
@@ -206,7 +206,7 @@ python -m reconx.main --target example.com --dns --output reports/example-report
 
 Each DNS report includes the tool name, module, target, UTC generation timestamp, and DNS records.
 
-Retrieve WHOIS registration information:
+Inspect a target's TLS certificate on the default HTTPS port (443):\n\n\`\`\`bash\npython -m reconx.main --target example.com --tls\n\`\`\`\n\nTLS inspection verifies the certificate using the system trust store and checks the hostname. Results are saved to \`reports/<host>-tls.json\`; use \`--output\` to choose a custom path. The module makes one TLS connection to the specified host and port 443.\n\nRetrieve WHOIS registration information:
 
 ```bash
 python -m reconx.main --target example.com --whois
@@ -251,7 +251,7 @@ GitHub Actions automatically runs the test suite when changes are pushed to the 
 - [x] DNS reconnaissance (A, AAAA, MX, NS, TXT)
 - [x] JSON export for DNS results
 - [x] WHOIS lookup with JSON export
-- [ ] Passive subdomain discovery
+- [x] Passive subdomain discovery\n- [x] TLS certificate inspection
 - [ ] Port scanning
 - [ ] Web reconnaissance
 - [ ] Automated reporting
