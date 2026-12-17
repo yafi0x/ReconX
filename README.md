@@ -25,6 +25,7 @@ ReconX brings essential reconnaissance workflows into one organized, extensible 
 - WHOIS registration lookup
 - Passive subdomain discovery from Certificate Transparency logs
 - TLS certificate inspection
+- Passive HTTP security-header analysis (HTTPS)
 - Automatic JSON and self-contained HTML reports for every lookup
 - Custom JSON report path, with its matching HTML file saved beside it
 - JSON configuration, logging, and automated Pytest coverage
@@ -87,6 +88,7 @@ python -m reconx.main --target example.com --dns
 python -m reconx.main --target example.com --subdomains
 python -m reconx.main --target example.com --tls
 python -m reconx.main --target example.com --whois
+python -m reconx.main --target example.com --http-headers
 ```
 
 Each lookup automatically creates two files in the configured output directory (default: `reports/`):
@@ -102,7 +104,7 @@ Choose a custom JSON path with `--output`. The HTML report uses the same path wi
 python -m reconx.main --target example.com --dns --output reports/custom-dns.json
 ```
 
-Both reports contain the module, target, UTC generation time, and results. Dynamic values are escaped in HTML output.
+Both reports contain the module, target, UTC generation time, and results. Dynamic values are escaped in HTML output. HTTP header analysis checks common browser security headers on the final HTTPS response; presence alone does not guarantee a secure configuration.
 
 ## Testing
 
@@ -121,6 +123,7 @@ Python, Rich, dnspython, python-whois, standard-library HTML/JSON/SSL/socket mod
 - [x] CLI, validation, configuration, and logging
 - [x] DNS, WHOIS, passive subdomain discovery, and TLS inspection
 - [x] JSON and HTML report generation
+- [x] HTTP security header analysis
 - [ ] HTTP security header analysis
 - [ ] Web technology fingerprinting
 
