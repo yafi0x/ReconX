@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - feature/pyside6-desktop
+      - fix/gui-subdomain-timeout
     paths:
       - "reconx/gui.py"
       - "requirements-gui.txt"
