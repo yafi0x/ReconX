@@ -12,8 +12,7 @@ DEFAULT_CONFIG = {
     "timeout": 5,
     "max_threads": 10,
     "user_agent": "ReconX/1.0",
-    "output_dir": "reports",
-    "authorized_only": True
+    "output_dir": "reports"
 }
 
 
@@ -33,14 +32,14 @@ def load_config() -> dict:
         settings = DEFAULT_CONFIG.copy()
         settings.update(config)
 
+        # Ignore the legacy option: ReconX does not enforce target authorization.
+        settings.pop("authorized_only", None)
+
         if not isinstance(settings["timeout"], (int, float)) or settings["timeout"] <= 0:
             raise ValueError("Timeout must be a positive number.")
 
         if not isinstance(settings["max_threads"], int) or settings["max_threads"] < 1:
             raise ValueError("Max threads must be a positive integer.")
-
-        if not isinstance(settings["authorized_only"], bool):
-            raise ValueError("authorized_only must be true or false.")
 
         return settings
 
