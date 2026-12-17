@@ -1,9 +1,25 @@
+
 <p align="center">
   <img src="reconx-banner.png" width="100%" alt="ReconX Banner">
 </p>
 
 <p align="center">
   <img src="reconx-logo-1024.png" width="150" alt="ReconX Logo">
+</p>
+
+# ReconX
+
+<p align="center">
+  <a href="https://www.python.org/" target="_blank" rel="noopener noreferrer">
+    <img src="https://img.shields.io/badge/Language-Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  </a>
+  <a href="https://www.linux.org/" target="_blank" rel="noopener noreferrer">
+    <img src="https://img.shields.io/badge/Platform-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux">
+  </a>
+  <a href="https://opensource.org/license/mit/" target="_blank" rel="noopener noreferrer">
+    <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License">
+  </a>
+  <img src="https://img.shields.io/badge/Status-In_Development-orange?style=for-the-badge" alt="In Development">
 </p>
 
 <p align="center">
@@ -16,6 +32,8 @@
   ReconX brings essential reconnaissance workflows into one organized,
   extensible command-line tool built for learning and authorized security testing.
 </p>
+
+---
 
 ## Table of Contents
 
@@ -30,9 +48,11 @@
 - [License](#license)
 
 ---
+
 ## Features
 
 ### Current Features
+
 - Command-line interface powered by Rich
 - Domain and IP address validation
 - JSON-based configuration management
@@ -40,6 +60,7 @@
 - Automated unit testing with Pytest
 
 ### Planned Features
+
 - DNS record enumeration
 - WHOIS information gathering
 - Passive subdomain discovery
@@ -48,6 +69,8 @@
 - Web technology fingerprinting
 - TLS certificate inspection
 - JSON and HTML report generation
+
+---
 
 ## Project Structure
 
@@ -66,8 +89,11 @@ ReconX/
 │   └── test_validator.py
 ├── .gitignore
 ├── requirements.txt
+├── LICENSE
 └── README.md
 ```
+
+---
 
 ## Installation
 
@@ -91,6 +117,8 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
+---
+
 ## Usage
 
 Display help:
@@ -111,6 +139,8 @@ Validate an IP address:
 python -m reconx.main --target 192.168.1.1
 ```
 
+---
+
 ## Testing
 
 Run the automated test suite:
@@ -119,7 +149,9 @@ Run the automated test suite:
 python -m pytest -v
 ```
 
-Current test status: 14 tests passed.
+**Current test status:** 14 tests passed.
+
+---
 
 ## Technologies
 
@@ -129,6 +161,9 @@ Current test status: 14 tests passed.
 - Rich
 - Pytest
 - Git
+- GitHub
+
+---
 
 ## Roadmap
 
@@ -145,12 +180,16 @@ Current test status: 14 tests passed.
 - [ ] Web reconnaissance
 - [ ] Automated reporting
 
+---
+
 ## Responsible Use
 
 ReconX is developed for educational purposes and authorized security assessments only.
 
 Only assess systems that you own or have explicit permission to test. Unauthorized scanning or reconnaissance may violate applicable laws and policies.
 
+---
+
 ## License
 
-This project is released under the MIT License.
+This project is released under the [MIT License](https://opensource.org/license/mit/).
