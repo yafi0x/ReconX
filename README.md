@@ -1,4 +1,3 @@
-
 <p align="center">
   <img src="reconx-banner.png" width="100%" alt="ReconX Banner">
 </p>
@@ -78,6 +77,11 @@
 
 ```text
 ReconX/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── assets/
+│   └── reconx-demo.png
 ├── config/
 │   └── settings.json
 ├── reconx/
@@ -89,6 +93,8 @@ ReconX/
 ├── reports/
 ├── tests/
 │   └── test_validator.py
+├── reconx-banner.png
+├── reconx-logo-1024.png
 ├── .gitignore
 ├── requirements.txt
 ├── LICENSE
@@ -110,13 +116,32 @@ Create a virtual environment:
 
 ```bash
 python -m venv .venv
+```
+
+Activate it:
+
+**Windows (PowerShell):**
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+**Windows (Command Prompt):**
+
+```bat
+.venv\Scripts\activate.bat
+```
+
+**Linux / macOS:**
+
+```bash
 source .venv/bin/activate
 ```
 
 Install dependencies:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ---
@@ -151,7 +176,7 @@ Run the automated test suite:
 python -m pytest -v
 ```
 
-**Current test status:** 14 tests passed.
+GitHub Actions automatically runs the test suite when changes are pushed to the repository or a pull request is opened.
 
 ---
 
@@ -159,11 +184,11 @@ python -m pytest -v
 
 - Python
 - Kali Linux
-- Nmap
+- Nmap (planned integration)
 - Rich
 - Pytest
 - Git
-- GitHub
+- GitHub Actions
 
 ---
 
