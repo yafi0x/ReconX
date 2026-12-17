@@ -42,7 +42,7 @@ def inspect_http_security_headers(host: str, timeout: float = 5) -> dict:
         with response:
             headers = response.headers
             final_url = response.geturl()
-            status_code = response.status
+            status_code = getattr(response, "status", getattr(response, "code", None))
             results = {}
             present_count = 0
             for name, description in SECURITY_HEADERS.items():
