@@ -62,7 +62,7 @@ jobs:
           tar -czf ReconX-Linux-x64.tar.gz -C package .
 
       - name: Upload build package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.archive }}
           path: ${{ matrix.archive }}
