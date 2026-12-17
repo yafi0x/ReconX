@@ -19,6 +19,7 @@ from reconx.subdomain_discovery import (
 )
 from reconx.tls_inspection import TLSInspectionError, inspect_tls_certificate
 from reconx.reporting import save_html_report
+from reconx.http_headers import HTTPSecurityHeadersError, inspect_http_security_headers
 
 
 console = Console()
@@ -112,6 +113,11 @@ def main():
         "--tls",
         action="store_true",
         help="Inspect the TLS certificate on the target host (port 443).",
+    )
+    lookup_group.add_argument(
+        "--http-headers",
+        action="store_true",
+        help="Inspect common HTTP security headers returned by the target's HTTPS endpoint.",
     )
     lookup_group.add_argument(
         "--whois",
@@ -325,6 +331,63 @@ def main():
             return 1
         console.print(f"[green]HTML report saved:[/green] {html_path}")
         logger.info("TLS inspection completed for %s", target)
+
+    if args.http_headers:
+        try:
+            header_results = inspect_http_security_headers(
+                target, timeout=config["timeout"]
+            )
+        except HTTPSecurityHeadersError as error:
+            console.print(f"[bold red]HTTP header inspection failed:[/bold red] {error}")
+            logger.error("HTTP header inspection failed: %s", error)
+            return 1
+
+        table = Table(title="HTTP Security Headers")
+        table.add_column("Header", style="cyan")
+        table.add_column("Status", style="green")
+        table.add_column("Value")
+        for name, details in header_results["headers"].items():
+            table.add_row(
+                name,
+                "[green]Present[/green]" if details["present"] else "[yellow]Missing[/yellow]",
+                details["value"] or "-",
+            )
+        console.print(table)
+        console.print(
+            f"HTTP status: {header_results['status_code']} | "
+            f"Present: {header_results['headers_present']} | "
+            f"Missing: {header_results['headers_missing']}"
+        )
+
+        output_path = Path(args.output) if args.output else (
+            Path(config["output_dir"]) / f"{target}-http-headers.json"
+        )
+        report = {
+            "tool": "ReconX",
+            "module": "HTTP security header analysis",
+            "target": target,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "http_security_headers": header_results,
+        }
+        try:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            with output_path.open("w", encoding="utf-8") as report_file:
+                json.dump(report, report_file, indent=4, ensure_ascii=False)
+                report_file.write("\\n")
+        except OSError as error:
+            console.print(f"[bold red]Could not save JSON report:[/bold red] {error}")
+            logger.error("Could not save JSON report: %s", error)
+            return 1
+
+        console.print(f"[green]JSON report saved:[/green] {output_path}")
+        try:
+            html_path = save_html_report(report, output_path)
+        except OSError as error:
+            console.print(f"[bold red]Could not save HTML report:[/bold red] {error}")
+            logger.error("Could not save HTML report: %s", error)
+            return 1
+        console.print(f"[green]HTML report saved:[/green] {html_path}")
+        logger.info("HTTP security header inspection completed for %s", target)
 
     if args.whois:
         try:
