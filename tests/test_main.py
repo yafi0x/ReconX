@@ -22,7 +22,6 @@ def cli_dependencies(monkeypatch):
                 "version": "1.0.0",
                 "timeout": 5,
                 "max_threads": 10,
-                "authorized_only": True,
                 "output_dir": "reports",
             }
         ),
