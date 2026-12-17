@@ -196,6 +196,61 @@ def main():
         logger.info("DNS lookup completed for %s", target)
 
 
+    if args.subdomains:
+        try:
+            ipaddress.ip_address(target)
+        except ValueError:
+            pass
+        else:
+            console.print(
+                "[bold red]Subdomain discovery requires a domain name, not an IP address.[/bold red]"
+            )
+            return 1
+
+        try:
+            subdomains = discover_subdomains(target, timeout=config["timeout"])
+        except SubdomainDiscoveryError as error:
+            console.print(
+                f"[bold red]Subdomain discovery failed:[/bold red] {error}"
+            )
+            logger.error("Subdomain discovery failed: %s", error)
+            return 1
+
+        table = Table(title="Passive Subdomain Discovery (Certificate Transparency)")
+        table.add_column("Subdomain", style="green")
+        if subdomains:
+            for subdomain in subdomains:
+                table.add_row(subdomain)
+        else:
+            table.add_row("[yellow]No subdomains found[/yellow]")
+        console.print(table)
+
+        output_path = Path(args.output) if args.output else (
+            Path(config["output_dir"]) / f"{target}-subdomains.json"
+        )
+        report = {
+            "tool": "ReconX",
+            "module": "Passive subdomain discovery",
+            "source": "crt.sh (Certificate Transparency)",
+            "target": target,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "subdomains": subdomains,
+        }
+        try:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            with output_path.open("w", encoding="utf-8") as report_file:
+                json.dump(report, report_file, indent=4, ensure_ascii=False)
+                report_file.write("\\n")
+        except OSError as error:
+            console.print(
+                f"[bold red]Could not save JSON report:[/bold red] {error}"
+            )
+            logger.error("Could not save JSON report: %s", error)
+            return 1
+
+        console.print(f"[green]JSON report saved:[/green] {output_path}")
+        logger.info("Passive subdomain discovery completed for %s", target)
+
     if args.whois:
         try:
             ipaddress.ip_address(target)
