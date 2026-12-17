@@ -15,7 +15,6 @@
   <a href="https://opensource.org/license/mit/" target="_blank" rel="noopener noreferrer">
     <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License">
   </a>
-  <img src="https://img.shields.io/badge/Status-In_Development-orange?style=for-the-badge" alt="In Development">
 </p>
 
 <p align="center">
