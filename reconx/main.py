@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from rich.console import Console
+from rich.theme import Theme
 from rich.panel import Panel
 from rich.table import Table
 
@@ -22,7 +23,14 @@ from reconx.reporting import save_html_report
 from reconx.http_headers import HTTPSecurityHeadersError, inspect_http_security_headers
 
 
-console = Console()
+CLI_THEME = Theme({
+    "info": "cyan",
+    "success": "bold green",
+    "warning": "bold yellow",
+    "error": "bold red",
+    "muted": "dim",
+})
+console = Console(theme=CLI_THEME, highlight=False)
 
 
 def display_banner():
@@ -37,20 +45,26 @@ def display_banner():
     """
 
     console.print(
-        Panel(
-            banner,
-            title="[bold cyan]ReconX[/bold cyan]",
-            subtitle="[green]Foundation v1.0.0[/green]",
-            border_style="cyan"
+        Panel.fit(
+            f"[bold cyan]{banner}[/bold cyan]",
+            title="[bold white]ReconX[/bold white]",
+            subtitle="[success]Modular Reconnaissance Toolkit[/success]",
+            border_style="bright_cyan",
+            padding=(0, 3),
         )
     )
 
 
 def display_status(target, config):
-    table = Table(title="ReconX Configuration")
+    table = Table(
+        title="[bold]Run Configuration[/bold]",
+        box=None,
+        show_header=False,
+        padding=(0, 2),
+    )
 
-    table.add_column("Setting", style="cyan")
-    table.add_column("Value", style="green")
+    table.add_column("Setting", style="info")
+    table.add_column("Value", style="white")
 
     table.add_row("Target", target)
     table.add_row("Version", config["version"])
@@ -83,7 +97,23 @@ def display_dns_results(results):
 def main():
     parser = argparse.ArgumentParser(
         prog="reconx",
-        description="ReconX - Modular reconnaissance toolkit"
+        description="A modular reconnaissance toolkit for authorized security assessments.",
+        epilog=(
+            "Examples:\\n"
+            "  reconx --target example.com --dns\\n"
+            "  reconx --target example.com --subdomains\\n"
+            "  reconx --target example.com --tls\\n"
+            "  reconx --target example.com --http-headers\\n"
+            "  reconx --target example.com --whois\\n\\n"
+            "Only assess systems you own or have explicit permission to test."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version="%(prog)s 1.0.0",
+        help="Show the installed ReconX version and exit.",
     )
 
     parser.add_argument(
@@ -125,6 +155,8 @@ def main():
         help="Retrieve WHOIS registration information for the target domain.",
     )
 
+    parser._positionals.title = "Required arguments"
+    parser._optionals.title = "Options"
     args = parser.parse_args()
 
     display_banner()
@@ -161,6 +193,28 @@ def main():
     )
 
     display_status(target, config)
+
+    selected_module = next(
+        (
+            label for enabled, label in (
+                (args.dns, "DNS lookup"),
+                (args.subdomains, "Passive subdomain discovery"),
+                (args.tls, "TLS certificate inspection"),
+                (args.http_headers, "HTTP security headers"),
+                (args.whois, "WHOIS lookup"),
+            )
+            if enabled
+        ),
+        "Validation only",
+    )
+    console.print(
+        Panel(
+            f"[bold white]{selected_module}[/bold white]",
+            title="[info]Selected operation[/info]",
+            border_style="cyan",
+            padding=(0, 2),
+        )
+    )
 
     if args.dns:
         try:
@@ -451,7 +505,7 @@ def main():
     logger.info("Target validated: %s", target)
 
     console.print(
-        "\n[bold green]ReconX foundation initialized successfully![/bold green]"
+        "\n[success]ReconX completed successfully.[/success]"
     )
 
     return 0
