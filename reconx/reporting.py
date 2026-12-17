@@ -1,41 +1,146 @@
-"""Self-contained HTML report generation for ReconX."""
+"""Self-contained, structured HTML report generation for ReconX."""
 import html
 import json
 from pathlib import Path
+from typing import Any
+
+
+def _format_label(value: str) -> str:
+    """Turn machine-readable keys into readable labels."""
+    return value.replace("_", " ").replace("-", " ").strip().title()
+
+
+def _render_table(rows: list[dict[str, Any]]) -> str:
+    """Render a list of dictionaries as an escaped HTML table."""
+    columns = list(dict.fromkeys(key for row in rows for key in row))
+    if not columns:
+        return '<p class="empty">No results found.</p>'
+
+    head = "".join(f"<th scope=\"col\">{html.escape(_format_label(str(key)))}</th>" for key in columns)
+    body_rows = []
+    for row in rows:
+        cells = []
+        for key in columns:
+            value = row.get(key, "")
+            cells.append(f"<td>{_render_value(value)}</td>")
+        body_rows.append("<tr>" + "".join(cells) + "</tr>")
+    return (
+        '<div class="table-wrap"><table><thead><tr>'
+        + head
+        + "</tr></thead><tbody>"
+        + "".join(body_rows)
+        + "</tbody></table></div>"
+    )
+
+
+def _render_value(value: Any, key: str | None = None) -> str:
+    """Render arbitrary report data as readable, safely escaped HTML."""
+    if value is None:
+        return '<span class="muted">—</span>'
+    if isinstance(value, bool):
+        return html.escape(str(value))
+    if isinstance(value, dict):
+        if not value:
+            return '<span class="muted">No data</span>'
+        rows = []
+        for item_key, item_value in value.items():
+            rows.append(
+                "<tr>"
+                f'<th scope="row">{html.escape(_format_label(str(item_key)))}</th>'
+                f"<td>{_render_value(item_value, str(item_key))}</td>"
+                "</tr>"
+            )
+        return '<div class="table-wrap"><table class="key-value"><tbody>' + "".join(rows) + "</tbody></table></div>"
+    if isinstance(value, list):
+        if not value:
+            return '<span class="muted">None</span>'
+        if all(isinstance(item, dict) for item in value):
+            return _render_table(value)
+        return "<ul>" + "".join(f"<li>{_render_value(item)}</li>" for item in value) + "</ul>"
+    text = html.escape(str(value))
+    if key and key.lower() in {"note", "description", "message", "error"}:
+        return f'<p class="note">{text}</p>'
+    return text
+
+
+def _render_section(key: str, value: Any) -> str:
+    """Render one top-level result field as a report section."""
+    label = html.escape(_format_label(key))
+    return f'<section class="result-section"><h2>{label}</h2>{_render_value(value, key)}</section>'
 
 
 def save_html_report(report: dict, json_path: str | Path) -> Path:
-    """Write a readable HTML companion beside the JSON report."""
+    """Write a structured, responsive HTML companion beside the JSON report."""
     output_path = Path(json_path).with_suffix(".html")
-    title = f"ReconX Report - {report.get('target', 'Unknown target')}"
-    pretty_data = json.dumps(report, indent=4, ensure_ascii=False)
+    target = html.escape(str(report.get("target", "Unknown target")))
+    module = html.escape(str(report.get("module", "Reconnaissance report")))
+    generated_at = html.escape(str(report.get("generated_at", "Unknown")))
+    title = html.escape(f"ReconX Report - {report.get('target', 'Unknown target')}")
+
+    excluded = {"tool", "module", "target", "generated_at"}
+    result_fields = [(key, value) for key, value in report.items() if key not in excluded]
+    if result_fields:
+        sections = "".join(_render_section(str(key), value) for key, value in result_fields)
+    else:
+        sections = '<p class="empty">This report contains no result data.</p>'
+
     document = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>{html.escape(title)}</title>
+<meta name="color-scheme" content="light">
+<title>{title}</title>
 <style>
-:root {{ font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }}
-body {{ max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem; line-height: 1.55; }}
-header {{ border-bottom: 1px solid #8886; margin-bottom: 1.5rem; padding-bottom: 1rem; }}
-.meta {{ display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: .75rem; }}
-.meta div {{ padding: .8rem; border: 1px solid #8886; border-radius: 8px; overflow-wrap: anywhere; }}
-.label {{ display: block; font-size: .8rem; opacity: .7; text-transform: uppercase; }}
-pre {{ padding: 1rem; border: 1px solid #8886; border-radius: 8px; background: #8881;
-overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }}
-footer {{ margin-top: 2rem; font-size: .85rem; opacity: .7; }}
+:root {{
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #172033; background: #f3f6fb;
+  font-synthesis: none; text-rendering: optimizeLegibility;
+}}
+* {{ box-sizing: border-box; }}
+body {{ max-width: 1100px; margin: 0 auto; padding: 36px 20px; line-height: 1.6; }}
+header {{ padding: 28px; border-radius: 16px; color: #fff; background: #172554; box-shadow: 0 8px 24px #17255420; }}
+header h1 {{ margin: 0 0 6px; font-size: clamp(1.7rem, 4vw, 2.4rem); }}
+header p {{ margin: 0; color: #dbeafe; }}
+.meta {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 18px 0 26px; }}
+.meta-card {{ padding: 16px 18px; background: #fff; border: 1px solid #e1e7f0; border-radius: 12px; overflow-wrap: anywhere; }}
+.label {{ display: block; margin-bottom: 5px; color: #64748b; font-size: .76rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }}
+.result-section {{ margin: 18px 0; padding: 22px; background: #fff; border: 1px solid #e1e7f0; border-radius: 14px; box-shadow: 0 3px 12px #17255408; }}
+h2 {{ margin: 0 0 14px; font-size: 1.15rem; }}
+.table-wrap {{ width: 100%; overflow-x: auto; }}
+table {{ width: 100%; border-collapse: collapse; font-size: .94rem; }}
+th, td {{ padding: 11px 13px; border-bottom: 1px solid #e8edf4; text-align: left; vertical-align: top; overflow-wrap: anywhere; }}
+thead th {{ color: #475569; background: #f5f7fb; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }}
+.key-value th {{ width: 220px; color: #475569; font-weight: 650; }}
+tr:last-child th, tr:last-child td {{ border-bottom: 0; }}
+ul {{ margin: 0; padding-left: 1.25rem; }}
+li + li {{ margin-top: 5px; }}
+.note {{ margin: 8px 0 0; padding: 12px 14px; color: #654d16; background: #fff8e6; border-left: 3px solid #eab308; border-radius: 6px; }}
+.muted, .empty {{ color: #64748b; }}
+footer {{ margin: 26px 2px 0; color: #64748b; font-size: .85rem; text-align: center; }}
+@media (max-width: 600px) {{
+  body {{ padding: 18px 12px; }}
+  header, .result-section {{ padding: 18px; }}
+  .key-value th {{ width: 38%; }}
+}}
+@media print {{
+  :root {{ background: #fff; }}
+  body {{ max-width: none; padding: 0; }}
+  header, .result-section, .meta-card {{ box-shadow: none; break-inside: avoid; }}
+}}
 </style>
 </head>
 <body>
-<header><h1>ReconX Report</h1><p>{html.escape(str(report.get('module', 'Reconnaissance report')))}</p></header>
+<header><h1>ReconX Report</h1><p>{module}</p></header>
 <section class="meta" aria-label="Report details">
-<div><span class="label">Target</span>{html.escape(str(report.get('target', 'Unknown target')))}</div>
-<div><span class="label">Generated (UTC)</span>{html.escape(str(report.get('generated_at', 'Unknown')))}</div>
+<div class="meta-card"><span class="label">Target</span>{target}</div>
+<div class="meta-card"><span class="label">Generated (UTC)</span>{generated_at}</div>
+<div class="meta-card"><span class="label">Report type</span>{module}</div>
 </section>
-<h2>Results</h2>
-<pre><code>{html.escape(pretty_data)}</code></pre>
+<main aria-label="Scan results">
+{sections}
+</main>
 <footer>Generated by ReconX. Verify findings before taking action.</footer>
 </body>
 </html>
