@@ -21,6 +21,7 @@ from reconx.subdomain_discovery import (
 from reconx.tls_inspection import TLSInspectionError, inspect_tls_certificate
 from reconx.reporting import save_html_report
 from reconx.http_headers import HTTPSecurityHeadersError, inspect_http_security_headers
+from reconx.tech_fingerprint import TechnologyFingerprintError, fingerprint_web_technologies
 
 
 CLI_THEME = Theme({
@@ -104,6 +105,7 @@ def main():
             "  reconx --target example.com --subdomains\n"
             "  reconx --target example.com --tls\n"
             "  reconx --target example.com --http-headers\n"
+            "  reconx --target example.com --tech\n"
             "  reconx --target example.com --whois\n\n"
             "Only assess systems you own or have explicit permission to test."
         ),
@@ -148,6 +150,11 @@ def main():
         "--http-headers",
         action="store_true",
         help="Inspect common HTTP security headers returned by the target's HTTPS endpoint.",
+    )
+    lookup_group.add_argument(
+        "--tech",
+        action="store_true",
+        help="Identify publicly exposed web technologies from HTTPS response clues.",
     )
     lookup_group.add_argument(
         "--whois",
@@ -201,6 +208,7 @@ def main():
                 (args.subdomains, "Passive subdomain discovery"),
                 (args.tls, "TLS certificate inspection"),
                 (args.http_headers, "HTTP security headers"),
+                (args.tech, "Web technology fingerprinting"),
                 (args.whois, "WHOIS lookup"),
             )
             if enabled
@@ -442,6 +450,59 @@ def main():
             return 1
         console.print(f"[green]HTML report saved:[/green] {html_path}")
         logger.info("HTTP security header inspection completed for %s", target)
+
+    if args.tech:
+        try:
+            tech_results = fingerprint_web_technologies(
+                target, timeout=config["timeout"]
+            )
+        except TechnologyFingerprintError as error:
+            console.print(f"[bold red]Technology fingerprinting failed:[/bold red] {error}")
+            logger.error("Technology fingerprinting failed: %s", error)
+            return 1
+
+        table = Table(title="Web Technology Fingerprinting")
+        table.add_column("Technology", style="cyan")
+        table.add_column("Category", style="green")
+        table.add_column("Confidence")
+        table.add_column("Evidence")
+        if tech_results["technologies"]:
+            for item in tech_results["technologies"]:
+                table.add_row(item["name"], item["category"], item["confidence"], "; ".join(item["evidence"]))
+        else:
+            table.add_row("No technologies identified", "-", "-", "-")
+        console.print(table)
+        console.print(f"HTTP status: {tech_results['status_code']} | Final URL: {tech_results['final_url']}")
+
+        output_path = Path(args.output) if args.output else (
+            Path(config["output_dir"]) / f"{target}-tech.json"
+        )
+        report = {
+            "tool": "ReconX",
+            "module": "Web technology fingerprinting",
+            "target": target,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "technology_fingerprint": tech_results,
+        }
+        try:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            with output_path.open("w", encoding="utf-8") as report_file:
+                json.dump(report, report_file, indent=4, ensure_ascii=False)
+                report_file.write("\n")
+        except OSError as error:
+            console.print(f"[bold red]Could not save JSON report:[/bold red] {error}")
+            logger.error("Could not save JSON report: %s", error)
+            return 1
+
+        console.print(f"[green]JSON report saved:[/green] {output_path}")
+        try:
+            html_path = save_html_report(report, output_path)
+        except OSError as error:
+            console.print(f"[bold red]Could not save HTML report:[/bold red] {error}")
+            logger.error("Could not save HTML report: %s", error)
+            return 1
+        console.print(f"[green]HTML report saved:[/green] {html_path}")
+        logger.info("Web technology fingerprinting completed for %s", target)
 
     if args.whois:
         try:
