@@ -14,6 +14,9 @@ from reconx.config import load_config
 from reconx.logger import setup_logger
 from reconx.dns_lookup import DNSLookupError, lookup_dns_records
 from reconx.whois_lookup import WHOISLookupError, lookup_whois
+from reconx.subdomain_discovery import (
+    SubdomainDiscoveryError, discover_subdomains,
+)
 
 
 console = Console()
