@@ -99,12 +99,12 @@ def main():
         prog="reconx",
         description="A modular reconnaissance toolkit for authorized security assessments.",
         epilog=(
-            "Examples:\\n"
-            "  reconx --target example.com --dns\\n"
-            "  reconx --target example.com --subdomains\\n"
-            "  reconx --target example.com --tls\\n"
-            "  reconx --target example.com --http-headers\\n"
-            "  reconx --target example.com --whois\\n\\n"
+            "Examples:\n"
+            "  reconx --target example.com --dns\n"
+            "  reconx --target example.com --subdomains\n"
+            "  reconx --target example.com --tls\n"
+            "  reconx --target example.com --http-headers\n"
+            "  reconx --target example.com --whois\n\n"
             "Only assess systems you own or have explicit permission to test."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
