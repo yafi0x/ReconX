@@ -68,6 +68,7 @@ The DNS lookup feature retrieves A, AAAA, MX, NS, and TXT records for a domain.
 - Command-line interface powered by Rich
 - Domain and IP address validation
 - DNS record lookup for A, AAAA, MX, NS, and TXT records
+- Automatic JSON reports for DNS lookup results, with a custom output path option
 - JSON-based configuration management
 - Application logging
 - Automated unit testing with Pytest
@@ -190,6 +191,20 @@ python -m reconx.main --target example.com --dns
 
 The DNS option queries A, AAAA, MX, NS, and TXT records. Record types with no answer are shown as absent; DNS resolver failures are reported as errors. DNS lookups require a domain name, not an IP address.
 
+DNS results are automatically saved as a formatted JSON report in the configured output directory (by default, `reports/<domain>-dns.json`):
+
+```bash
+python -m reconx.main --target example.com --dns
+```
+
+Choose a custom report path with `--output`:
+
+```bash
+python -m reconx.main --target example.com --dns --output reports/example-report.json
+```
+
+Each report includes the tool name, module, target, UTC generation timestamp, and DNS records.
+
 ---
 
 ## Testing
@@ -225,6 +240,7 @@ GitHub Actions automatically runs the test suite when changes are pushed to the 
 - [x] Command-line interface
 - [x] Automated tests
 - [x] DNS reconnaissance (A, AAAA, MX, NS, TXT)
+- [x] JSON export for DNS results
 - [ ] WHOIS lookup
 - [ ] Passive subdomain discovery
 - [ ] Port scanning
