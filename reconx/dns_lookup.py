@@ -14,8 +14,8 @@ class DNSLookupError(RuntimeError):
 def lookup_dns_records(domain: str, timeout: float = 5) -> dict[str, list[str]]:
     """Return supported DNS records for a domain.
 
-    Missing record types are represented by empty lists. Resolver failures
-    (for example, timeouts or unavailable nameservers) raise DNSLookupError.
+    Each DNS query is limited by the timeout argument. Missing record types
+    are represented by empty lists. Resolver failures raise DNSLookupError.
     """
     resolver = dns.resolver.Resolver()
     results: dict[str, list[str]] = {}
@@ -36,7 +36,7 @@ def lookup_dns_records(domain: str, timeout: float = 5) -> dict[str, list[str]]:
                             f"{record.preference} "
                             f"{record.exchange.to_text(omit_final_dot=True)}"
                         )
-                    elif record_type in ("NS",):
+                    elif record_type == "NS":
                         value = record.target.to_text(omit_final_dot=True)
                     else:
                         value = record.to_text()
@@ -46,7 +46,11 @@ def lookup_dns_records(domain: str, timeout: float = 5) -> dict[str, list[str]]:
             results[record_type] = []
         except dns.resolver.NXDOMAIN:
             results[record_type] = []
-        except (dns.resolver.LifetimeTimeout, dns.resolver.NoNameservers, dns.exception.DNSException) as error:
+        except dns.resolver.LifetimeTimeout as error:
+            raise DNSLookupError(
+                f"{record_type} lookup timed out after {timeout} seconds."
+            ) from error
+        except (dns.resolver.NoNameservers, dns.exception.DNSException) as error:
             raise DNSLookupError(
                 f"{record_type} lookup failed: {error}"
             ) from error
