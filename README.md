@@ -29,6 +29,13 @@
 </p>
 
 ---
+## ReconX in Action
+
+<p align="center">
+  <img src="assets/reconx-demo.png"
+       width="90%"
+       alt="ReconX terminal demonstration">
+</p>
 
 ## Table of Contents
 
