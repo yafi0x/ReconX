@@ -24,7 +24,7 @@ Built with Python and Rich, ReconX is designed to be understandable, extensible,
 | **WHOIS lookup** | Retrieves available domain registration information. |
 | **Passive subdomain discovery** | Collects publicly listed subdomains from Certificate Transparency data (crt.sh). It does not perform active brute-force discovery. |
 | **TLS inspection** | Connects to the target on port 443 and inspects its TLS certificate details. |
-| **HTTP security headers** | Checks common browser security headers returned by the target's HTTPS endpoint and reports which are present or missing. |
+| **HTTP security headers** | Checks common browser security headers returned by the target's HTTPS endpoint and reports which are present or missing. |\n| **Web technology fingerprinting** | Identifies likely web servers, CMSs, frameworks, libraries, and analytics tools from public HTTPS response clues. |
 | **JSON and HTML reporting** | Saves structured JSON data and a standalone HTML report for each lookup. |
 | **Target validation** | Validates domain and IP input and blocks incompatible module/target combinations. |
 | **Configuration and logging** | Loads settings from JSON configuration and records application events and errors. |
@@ -128,7 +128,7 @@ python -m reconx.main --target example.com --tls
 python -m reconx.main --target example.com --http-headers
 ```
 
-Replace `example.com` with a domain you own or are explicitly authorized to assess. DNS, WHOIS, and passive subdomain discovery require a domain name; TLS and HTTP header inspection connect to the host.
+Replace `example.com` with a domain you own or are explicitly authorized to assess. DNS, WHOIS, and passive subdomain discovery require a domain name; TLS, HTTP header inspection, and technology fingerprinting connect to the host.
 
 ### Choose a custom report path
 
@@ -217,7 +217,7 @@ ReconX/
 - [x] HTTP security-header analysis
 - [x] JSON and HTML report generation
 - [x] Windows and Linux CI testing
-- [ ] Web technology fingerprinting
+- [x] Web technology fingerprinting
 
 ## Documentation
 
