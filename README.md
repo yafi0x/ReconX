@@ -1,14 +1,18 @@
-<p align="center">
-  <img src="reconx-banner.png" width="100%" alt="ReconX Banner">
-</p>
-
-# ReconX
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Language-Python-3776AB?style=for-the-badge&logo=python&logoColor=white">
-  <img src="https://img.shields.io/badge/Platform-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black">
-  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge">
-  <img src="https://img.shields.io/badge/Status-In_Development-orange?style=for-the-badge">
+  <a href="https://www.python.org/" target="_blank" rel="noopener noreferrer">
+    <img src="https://img.shields.io/badge/Language-Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  </a>
+
+  <a href="https://www.linux.org/" target="_blank" rel="noopener noreferrer">
+    <img src="https://img.shields.io/badge/Platform-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux">
+  </a>
+
+  <a href="https://opensource.org/license/mit/" target="_blank" rel="noopener noreferrer">
+    <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License">
+  </a>
+
+  <img src="https://img.shields.io/badge/Status-In_Development-orange?style=for-the-badge" alt="In Development">
 </p>
 
 <p align="center">
