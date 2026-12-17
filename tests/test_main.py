@@ -201,3 +201,47 @@ def test_main_returns_error_when_dns_json_report_cannot_be_saved(
 
     assert result == 1
     cli_dependencies.error.assert_called_once()
+
+
+def test_main_runs_whois_lookup_for_domain(monkeypatch, cli_dependencies):
+    monkeypatch.setattr(
+        sys, "argv", ["reconx", "--target", "example.com", "--whois"]
+    )
+    lookup = Mock(return_value={"domain_name": "EXAMPLE.COM", "registrar": "Example"})
+    monkeypatch.setattr(main_module, "lookup_whois", lookup)
+
+    result = main_module.main()
+
+    assert result == 0
+    lookup.assert_called_once_with("example.com", timeout=5)
+    report_path = main_module.Path(main_module.load_config.return_value["output_dir"]) / "example.com-whois.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert report["module"] == "WHOIS lookup"
+    assert report["whois"]["registrar"] == "Example"
+
+
+def test_main_rejects_ip_for_whois_lookup(monkeypatch, cli_dependencies):
+    monkeypatch.setattr(
+        sys, "argv", ["reconx", "--target", "192.0.2.1", "--whois"]
+    )
+    lookup = Mock()
+    monkeypatch.setattr(main_module, "lookup_whois", lookup)
+
+    result = main_module.main()
+
+    assert result == 1
+    lookup.assert_not_called()
+
+
+def test_main_returns_error_when_whois_lookup_fails(
+    monkeypatch, cli_dependencies
+):
+    monkeypatch.setattr(
+        sys, "argv", ["reconx", "--target", "example.com", "--whois"]
+    )
+    lookup = Mock(side_effect=main_module.WHOISLookupError("query failed"))
+    monkeypatch.setattr(main_module, "lookup_whois", lookup)
+
+    result = main_module.main()
+
+    assert result == 1
