@@ -1,4 +1,4 @@
-name: Build ReconX Desktop (Windows)
+name: Build ReconX Desktop (Windows + Linux)
 
 on:
   workflow_dispatch:
@@ -61,5 +61,56 @@ jobs:
         with:
           name: ReconX-Desktop-Windows-x64.zip
           path: ReconX-Desktop-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  build-linux:
+    name: Build Linux Desktop
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-xinerama0 libxcb-xfixes0 libxcb-shape0 libxcb-sync1 libxcb-xkb1 libx11-xcb1
+
+      - name: Install desktop dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-gui.txt pyinstaller
+
+      - name: Run existing test suite
+        run: python -m pytest -v
+
+      - name: Smoke-test GUI initialization
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python -c "from PySide6.QtWidgets import QApplication; from reconx.gui import MainWindow; app = QApplication([]); window = MainWindow(); assert window.windowTitle().startswith('ReconX Desktop'); print('GUI initialization successful')"
+
+      - name: Build standalone desktop executable
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name ReconX-Desktop --add-data "config/settings.json:config" --add-data "reconx-logo-1024.png:." --collect-all PySide6 --collect-all shiboken6 --collect-all dns --collect-all whois --collect-all certifi reconx/gui.py
+
+      - name: Package desktop application
+        run: |
+          mkdir -p package
+          cp dist/ReconX-Desktop package/
+          cp README.md LICENSE package/
+          tar -czf ReconX-Desktop-Linux-x64.tar.gz -C package .
+
+      - name: Upload desktop build
+        uses: actions/upload-artifact@v6
+        with:
+          name: ReconX-Desktop-Linux-x64.tar.gz
+          path: ReconX-Desktop-Linux-x64.tar.gz
           if-no-files-found: error
           retention-days: 30
