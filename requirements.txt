@@ -2,3 +2,4 @@ rich
 dnspython
 pytest
 python-whois
+certifi
