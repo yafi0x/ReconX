@@ -16,7 +16,16 @@ ReconX brings essential reconnaissance workflows into one organized, extensible 
 
 ## ReconX in Action
 
-<p align="center"><img src="assets/reconx-demo.png" width="90%" alt="ReconX terminal demonstration"></p>
+### Linux
+<p align="center">
+  <img src="assets/reconx-linux1.png" width="90%" alt="ReconX Linux screenshot 1">
+  <img src="assets/reconx-linux2.png" width="90%" alt="ReconX Linux screenshot 2">
+</p>
+
+### Windows
+<p align="center">
+  <img src="assets/reconx-windows.png" width="90%" alt="ReconX Windows screenshot">
+</p>
 
 ## Features
 
