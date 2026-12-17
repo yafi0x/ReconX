@@ -1,0 +1,104 @@
+import sys
+from unittest.mock import Mock
+
+import pytest
+
+from reconx import main as main_module
+
+
+@pytest.fixture
+def cli_dependencies(monkeypatch):
+    """Replace side effects so CLI tests stay isolated and deterministic."""
+    logger = Mock()
+
+    monkeypatch.setattr(main_module, "display_banner", Mock())
+    monkeypatch.setattr(main_module.console, "print", Mock())
+    monkeypatch.setattr(main_module, "setup_logger", Mock(return_value=logger))
+    monkeypatch.setattr(
+        main_module,
+        "load_config",
+        Mock(
+            return_value={
+                "version": "1.0.0",
+                "timeout": 5,
+                "max_threads": 10,
+                "authorized_only": True,
+                "output_dir": "reports",
+            }
+        ),
+    )
+    return logger
+
+
+def test_main_succeeds_with_valid_domain(monkeypatch, cli_dependencies):
+    monkeypatch.setattr(sys, "argv", ["reconx", "--target", "example.com"])
+
+    result = main_module.main()
+
+    assert result == 0
+    main_module.load_config.assert_called_once()
+    cli_dependencies.info.assert_any_call("ReconX initialized successfully")
+    cli_dependencies.info.assert_any_call(
+        "Target validated: %s", "example.com"
+    )
+
+
+def test_main_succeeds_with_valid_ip(monkeypatch, cli_dependencies):
+    monkeypatch.setattr(sys, "argv", ["reconx", "-t", "192.168.1.1"])
+
+    result = main_module.main()
+
+    assert result == 0
+    cli_dependencies.info.assert_any_call(
+        "Target validated: %s", "192.168.1.1"
+    )
+
+
+def test_main_returns_error_for_invalid_target(
+    monkeypatch, cli_dependencies
+):
+    monkeypatch.setattr(
+        sys, "argv", ["reconx", "--target", "https://example.com"]
+    )
+
+    result = main_module.main()
+
+    assert result == 1
+    cli_dependencies.warning.assert_called_once_with(
+        "Invalid target supplied"
+    )
+
+
+def test_main_returns_error_when_configuration_fails(
+    monkeypatch, cli_dependencies
+):
+    main_module.load_config.side_effect = RuntimeError("invalid settings")
+    monkeypatch.setattr(sys, "argv", ["reconx", "--target", "example.com"])
+
+    result = main_module.main()
+
+    assert result == 1
+    cli_dependencies.exception.assert_called_once_with(
+        "Configuration loading failed"
+    )
+
+
+def test_main_requires_target_argument(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["reconx"])
+
+    with pytest.raises(SystemExit) as exc_info:
+        main_module.main()
+
+    assert exc_info.value.code == 2
+
+
+def test_main_help_displays_usage(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["reconx", "--help"])
+
+    with pytest.raises(SystemExit) as exc_info:
+        main_module.main()
+
+    captured = capsys.readouterr()
+    assert exc_info.value.code == 0
+    assert "usage:" in captured.out.lower()
+    assert "--target" in captured.out
