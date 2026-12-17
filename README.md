@@ -138,7 +138,7 @@ Python, Rich, dnspython, python-whois, standard-library HTML/JSON/SSL/socket mod
 
 ## Responsible Use
 
-ReconX does not currently verify ownership or permission for a target. You are responsible for ensuring that you own the systems you assess or have explicit permission to test. Unauthorized reconnaissance may violate applicable laws and policies.
+ReconX does not currently verify ownership or permission for a target. You are responsible for ensuring that you own the systems you access or have explicit permission to test. Unauthorized reconnaissance may violate applicable laws and policies.
 
 ## License
 
