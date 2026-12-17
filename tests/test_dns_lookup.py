@@ -50,6 +50,7 @@ def test_lookup_dns_records_formats_supported_record_types(monkeypatch):
         "TXT": ['"v=spf1 -all"'],
     }
     assert resolver.resolve.call_count == 5
+    assert all(call.kwargs["lifetime"] == 3 for call in resolver.resolve.call_args_list)
 
 
 def test_lookup_dns_records_returns_empty_list_when_record_is_absent(monkeypatch):
@@ -62,10 +63,25 @@ def test_lookup_dns_records_returns_empty_list_when_record_is_absent(monkeypatch
     assert all(records == [] for records in result.values())
 
 
-def test_lookup_dns_records_raises_on_timeout(monkeypatch):
+def test_lookup_dns_records_raises_clear_error_on_timeout(monkeypatch):
     resolver = Mock()
     resolver.resolve.side_effect = dns.resolver.LifetimeTimeout()
     monkeypatch.setattr(dns_lookup.dns.resolver, "Resolver", Mock(return_value=resolver))
 
-    with pytest.raises(dns_lookup.DNSLookupError, match="A lookup failed"):
+    with pytest.raises(
+        dns_lookup.DNSLookupError,
+        match=r"A lookup timed out after 5 seconds",
+    ):
         dns_lookup.lookup_dns_records("example.com")
+
+
+def test_lookup_dns_records_uses_custom_timeout_in_error(monkeypatch):
+    resolver = Mock()
+    resolver.resolve.side_effect = dns.resolver.LifetimeTimeout()
+    monkeypatch.setattr(dns_lookup.dns.resolver, "Resolver", Mock(return_value=resolver))
+
+    with pytest.raises(
+        dns_lookup.DNSLookupError,
+        match=r"A lookup timed out after 2 seconds",
+    ):
+        dns_lookup.lookup_dns_records("example.com", timeout=2)
