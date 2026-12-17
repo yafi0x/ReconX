@@ -102,6 +102,11 @@ def main():
         help="Look up A, AAAA, MX, NS, and TXT records for the target domain.",
     )
     lookup_group.add_argument(
+        "--subdomains",
+        action="store_true",
+        help="Discover subdomains from public Certificate Transparency logs (passive).",
+    )
+    lookup_group.add_argument(
         "--whois",
         action="store_true",
         help="Retrieve WHOIS registration information for the target domain.",
