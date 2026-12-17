@@ -1,0 +1,118 @@
+
+import argparse
+import sys
+
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+
+from reconx.validator import validate_target
+from reconx.config import load_config
+from reconx.logger import setup_logger
+
+
+console = Console()
+
+
+def display_banner():
+    banner = r"""
+ ____                      __  __
+|  _ \ ___  ___ ___  _ __  \ \/ /
+| |_) / _ \/ __/ _ \| '_ \  \  /
+|  _ <  __/ (_| (_) | | | | /  \
+|_| \_\___|\___\___/|_| |_|/_/\_\
+
+       RECONNAISSANCE TOOLKIT
+    """
+
+    console.print(
+        Panel(
+            banner,
+            title="[bold cyan]ReconX[/bold cyan]",
+            subtitle="[green]Foundation v1.0.0[/green]",
+            border_style="cyan"
+        )
+    )
+
+
+def display_status(target, config):
+    table = Table(title="ReconX Configuration")
+
+    table.add_column("Setting", style="cyan")
+    table.add_column("Value", style="green")
+
+    table.add_row("Target", target)
+    table.add_row("Version", config["version"])
+    table.add_row("Timeout", str(config["timeout"]))
+    table.add_row("Max threads", str(config["max_threads"]))
+    table.add_row(
+        "Authorized targets only",
+        str(config["authorized_only"])
+    )
+    table.add_row("Output directory", config["output_dir"])
+
+    console.print(table)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="reconx",
+        description="ReconX - Modular reconnaissance toolkit"
+    )
+
+    parser.add_argument(
+        "-t",
+        "--target",
+        required=True,
+        help="Domain or IP address you are authorized to assess."
+    )
+
+    args = parser.parse_args()
+
+    display_banner()
+
+    logger = setup_logger()
+
+    try:
+        config = load_config()
+    except RuntimeError as error:
+        console.print(
+            f"[bold red]Configuration error:[/bold red] {error}"
+        )
+        logger.exception("Configuration loading failed")
+        return 1
+
+    valid, result = validate_target(args.target)
+
+    if not valid:
+        console.print(
+            f"[bold red]Invalid target:[/bold red] {result}"
+        )
+        logger.warning("Invalid target supplied")
+        return 1
+
+    target = result
+
+    console.print(
+        Panel(
+            f"[green]Target accepted:[/green] {target}\n"
+            "[yellow]No scanning has been performed yet.[/yellow]",
+            title="Validation successful",
+            border_style="green"
+        )
+    )
+
+    display_status(target, config)
+
+    logger.info("ReconX initialized successfully")
+    logger.info("Target validated: %s", target)
+
+    console.print(
+        "\n[bold green]ReconX foundation initialized successfully![/bold green]"
+    )
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

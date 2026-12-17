@@ -1,0 +1,11 @@
+
+{
+    "app_name": "ReconX",
+    "version": "1.0.0",
+    "timeout": 5,
+    "max_threads": 10,
+    "user_agent": "ReconX/1.0",
+    "output_dir": "reports",
+    "authorized_only": true
+
+}

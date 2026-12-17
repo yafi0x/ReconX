@@ -1,0 +1,133 @@
+
+# ReconX
+
+**A Modular Python Reconnaissance and Automation Toolkit**
+
+ReconX is an educational cybersecurity project designed to automate reconnaissance tasks through a modular Python architecture.
+
+The project focuses on building practical skills in Python development, network reconnaissance, security automation, and structured reporting.
+
+## Features
+
+### Current Features
+- Command-line interface powered by Rich
+- Domain and IP address validation
+- JSON-based configuration management
+- Application logging
+- Automated unit testing with Pytest
+
+### Planned Features
+- DNS record enumeration
+- WHOIS information gathering
+- Passive subdomain discovery
+- Port scanning with Nmap
+- HTTP header analysis
+- Web technology fingerprinting
+- TLS certificate inspection
+- JSON and HTML report generation
+
+## Project Structure
+
+```text
+ReconX/
+├── config/
+│   └── settings.json
+├── reconx/
+│   ├── __init__.py
+│   ├── main.py
+│   ├── validator.py
+│   ├── config.py
+│   └── logger.py
+├── reports/
+├── tests/
+│   └── test_validator.py
+├── .gitignore
+├── requirements.txt
+└── README.md
+```
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/yafi0x/ReconX.git
+cd ReconX
+```
+
+Create a virtual environment:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+## Usage
+
+Display help:
+
+```bash
+python -m reconx.main --help
+```
+
+Validate a domain:
+
+```bash
+python -m reconx.main --target example.com
+```
+
+Validate an IP address:
+
+```bash
+python -m reconx.main --target 192.168.1.1
+```
+
+## Testing
+
+Run the automated test suite:
+
+```bash
+python -m pytest -v
+```
+
+Current test status: 14 tests passed.
+
+## Technologies
+
+- Python
+- Kali Linux
+- Nmap
+- Rich
+- Pytest
+- Git
+
+## Roadmap
+
+- [x] Project structure
+- [x] Target validation
+- [x] Configuration manager
+- [x] Logging system
+- [x] Command-line interface
+- [x] Automated tests
+- [ ] DNS reconnaissance
+- [ ] WHOIS lookup
+- [ ] Passive subdomain discovery
+- [ ] Port scanning
+- [ ] Web reconnaissance
+- [ ] Automated reporting
+
+## Responsible Use
+
+ReconX is developed for educational purposes and authorized security assessments only.
+
+Only assess systems that you own or have explicit permission to test. Unauthorized scanning or reconnaissance may violate applicable laws and policies.
+
+## License
+
+This project is released under the MIT License.
