@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License">
 </p>
 
-ReconX brings common reconnaissance tasks into one organized command-line application. It combines DNS and WHOIS lookups, passive subdomain discovery, TLS inspection, and HTTP security-header analysis with structured reports.
+ReconX brings common reconnaissance tasks into one organized command-line application. It combines DNS and WHOIS lookups, passive subdomain discovery, TLS inspection, HTTP security-header analysis, and web technology fingerprinting with structured reports.
 
 Built with Python and Rich, ReconX is designed to be understandable, extensible, and useful for learning and authorized security assessments.
 
@@ -24,7 +24,8 @@ Built with Python and Rich, ReconX is designed to be understandable, extensible,
 | **WHOIS lookup** | Retrieves available domain registration information. |
 | **Passive subdomain discovery** | Collects publicly listed subdomains from Certificate Transparency data (crt.sh). It does not perform active brute-force discovery. |
 | **TLS inspection** | Connects to the target on port 443 and inspects its TLS certificate details. |
-| **HTTP security headers** | Checks common browser security headers returned by the target's HTTPS endpoint and reports which are present or missing. |\n| **Web technology fingerprinting** | Identifies likely web servers, CMSs, frameworks, libraries, and analytics tools from public HTTPS response clues. |
+| **HTTP security headers** | Checks common browser security headers returned by the target's HTTPS endpoint and reports which are present or missing. |
+| **Web technology fingerprinting** | Identifies likely web servers, CMSs, frameworks, libraries, and analytics tools from public HTTPS response clues. |
 | **JSON and HTML reporting** | Saves structured JSON data and a standalone HTML report for each lookup. |
 | **Target validation** | Validates domain and IP input and blocks incompatible module/target combinations. |
 | **Configuration and logging** | Loads settings from JSON configuration and records application events and errors. |
@@ -128,6 +129,11 @@ python -m reconx.main --target example.com --tls
 python -m reconx.main --target example.com --http-headers
 ```
 
+**Web technology fingerprinting**
+```bash
+python -m reconx.main --target example.com --tech
+```
+
 Replace `example.com` with a domain you own or are explicitly authorized to assess. DNS, WHOIS, and passive subdomain discovery require a domain name; TLS, HTTP header inspection, and technology fingerprinting connect to the host.
 
 ### Choose a custom report path
@@ -190,6 +196,7 @@ ReconX/
 │   ├── subdomain_discovery.py
 │   ├── tls_inspection.py
 │   ├── http_headers.py
+│   ├── tech_fingerprint.py
 │   └── reporting.py
 ├── reports/
 ├── tests/
@@ -221,7 +228,7 @@ ReconX/
 
 ## Documentation
 
-Detailed guides are available in the [\`docs/\`](docs/index.md) directory:
+Detailed guides are available in the [`docs/`](docs/index.md) directory:
 
 - [Installation](docs/installation.md)
 - [CLI reference](docs/cli-reference.md)
