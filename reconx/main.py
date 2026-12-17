@@ -1,6 +1,9 @@
 import argparse
 import ipaddress
+import json
 import sys
+from datetime import datetime, timezone
+from pathlib import Path
 
 from rich.console import Console
 from rich.panel import Panel
@@ -84,6 +87,11 @@ def main():
     )
 
     parser.add_argument(
+        "--output",
+        help="Custom path for the JSON results file (DNS lookups).",
+    )
+
+    parser.add_argument(
         "--dns",
         action="store_true",
         help="Look up A, AAAA, MX, NS, and TXT records for the target domain.",
@@ -145,6 +153,31 @@ def main():
             return 1
 
         display_dns_results(dns_results)
+
+        output_path = Path(args.output) if args.output else (
+            Path(config["output_dir"]) / f"{target}-dns.json"
+        )
+        report = {
+            "tool": "ReconX",
+            "module": "DNS lookup",
+            "target": target,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "records": dns_results,
+        }
+
+        try:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            with output_path.open("w", encoding="utf-8") as report_file:
+                json.dump(report, report_file, indent=4)
+                report_file.write("\n")
+        except OSError as error:
+            console.print(
+                f"[bold red]Could not save JSON report:[/bold red] {error}"
+            )
+            logger.error("Could not save JSON report: %s", error)
+            return 1
+
+        console.print(f"[green]JSON report saved:[/green] {output_path}")
         logger.info("DNS lookup completed for %s", target)
 
     logger.info("ReconX initialized successfully")
