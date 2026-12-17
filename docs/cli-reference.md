@@ -25,7 +25,7 @@ Choose exactly one lookup option per run. They are mutually exclusive.
 | `--whois` | Retrieve available domain registration data. | Domain |
 | `--subdomains` | Find names listed in public Certificate Transparency data from crt.sh. | Domain |
 | `--tls` | Inspect the TLS certificate on port 443. | Domain or IP |
-| `--http-headers` | Inspect common security headers from the HTTPS endpoint. | Domain or IP |
+| `--http-headers` | Inspect common security headers from the HTTPS endpoint. | Domain or IP |\n| `--tech` | Fingerprint technologies from public HTTPS response headers and page signatures. | Domain or IP |
 
 DNS, WHOIS, and passive subdomain discovery reject IP address targets.
 
@@ -36,7 +36,7 @@ python -m reconx.main --target example.com --dns
 python -m reconx.main --target example.com --whois
 python -m reconx.main --target example.com --subdomains
 python -m reconx.main --target example.com --tls
-python -m reconx.main --target example.com --http-headers
+python -m reconx.main --target example.com --http-headers\npython -m reconx.main --target example.com --tech
 ```
 
 Custom report location:
