@@ -361,3 +361,53 @@ def test_main_returns_error_when_http_header_inspection_fails(
     result = main_module.main()
 
     assert result == 1
+
+
+
+def test_main_runs_technology_fingerprinting(monkeypatch, cli_dependencies):
+    monkeypatch.setattr(
+        sys, "argv", ["reconx", "--target", "example.com", "--tech"]
+    )
+    results = {
+        "host": "example.com",
+        "status_code": 200,
+        "final_url": "https://example.com/",
+        "technologies": [
+            {
+                "name": "WordPress",
+                "category": "CMS",
+                "confidence": "Medium",
+                "evidence": ["Matched response signature: wp-content/"],
+            }
+        ],
+    }
+    lookup = Mock(return_value=results)
+    monkeypatch.setattr(main_module, "fingerprint_web_technologies", lookup)
+
+    result = main_module.main()
+
+    assert result == 0
+    lookup.assert_called_once_with("example.com", timeout=5)
+    report_path = (
+        main_module.Path(main_module.load_config.return_value["output_dir"])
+        / "example.com-tech.json"
+    )
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert report["module"] == "Web technology fingerprinting"
+    assert report["technology_fingerprint"]["technologies"][0]["name"] == "WordPress"
+
+
+def test_main_returns_error_when_technology_fingerprinting_fails(
+    monkeypatch, cli_dependencies
+):
+    monkeypatch.setattr(
+        sys, "argv", ["reconx", "--target", "example.com", "--tech"]
+    )
+    lookup = Mock(
+        side_effect=main_module.TechnologyFingerprintError("connection failed")
+    )
+    monkeypatch.setattr(main_module, "fingerprint_web_technologies", lookup)
+
+    result = main_module.main()
+
+    assert result == 1
