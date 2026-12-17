@@ -56,13 +56,13 @@
 
 - Command-line interface powered by Rich
 - Domain and IP address validation
+- DNS record lookup for A, AAAA, MX, NS, and TXT records
 - JSON-based configuration management
 - Application logging
 - Automated unit testing with Pytest
 
 ### Planned Features
 
-- DNS record enumeration
 - WHOIS information gathering
 - Passive subdomain discovery
 - Port scanning with Nmap
@@ -88,11 +88,15 @@ ReconX/
 │   ├── __init__.py
 │   ├── main.py
 │   ├── validator.py
+│   ├── dns_lookup.py
 │   ├── config.py
 │   └── logger.py
 ├── reports/
 ├── tests/
-│   └── test_validator.py
+│   ├── test_validator.py
+│   ├── test_config.py
+│   ├── test_main.py
+│   └── test_dns_lookup.py
 ├── reconx-banner.png
 ├── reconx-logo-1024.png
 ├── .gitignore
@@ -166,6 +170,14 @@ Validate an IP address:
 python -m reconx.main --target 192.168.1.1
 ```
 
+Look up DNS records for a domain:
+
+```bash
+python -m reconx.main --target example.com --dns
+```
+
+The DNS option queries A, AAAA, MX, NS, and TXT records. Record types with no answer are shown as absent; DNS resolver failures are reported as errors. DNS lookups require a domain name, not an IP address.
+
 ---
 
 ## Testing
@@ -200,7 +212,7 @@ GitHub Actions automatically runs the test suite when changes are pushed to the 
 - [x] Logging system
 - [x] Command-line interface
 - [x] Automated tests
-- [ ] DNS reconnaissance
+- [x] DNS reconnaissance (A, AAAA, MX, NS, TXT)
 - [ ] WHOIS lookup
 - [ ] Passive subdomain discovery
 - [ ] Port scanning
