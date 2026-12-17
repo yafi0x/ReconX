@@ -13,6 +13,7 @@ from reconx.validator import validate_target
 from reconx.config import load_config
 from reconx.logger import setup_logger
 from reconx.dns_lookup import DNSLookupError, lookup_dns_records
+from reconx.whois_lookup import WHOISLookupError, lookup_whois
 
 
 console = Console()
@@ -88,13 +89,19 @@ def main():
 
     parser.add_argument(
         "--output",
-        help="Custom path for the JSON results file (DNS lookups).",
+        help="Custom path for the JSON results file (use with one lookup module).",
     )
 
-    parser.add_argument(
+    lookup_group = parser.add_mutually_exclusive_group()
+    lookup_group.add_argument(
         "--dns",
         action="store_true",
         help="Look up A, AAAA, MX, NS, and TXT records for the target domain.",
+    )
+    lookup_group.add_argument(
+        "--whois",
+        action="store_true",
+        help="Retrieve WHOIS registration information for the target domain.",
     )
 
     args = parser.parse_args()
@@ -179,6 +186,58 @@ def main():
 
         console.print(f"[green]JSON report saved:[/green] {output_path}")
         logger.info("DNS lookup completed for %s", target)
+
+
+    if args.whois:
+        try:
+            ipaddress.ip_address(target)
+        except ValueError:
+            pass
+        else:
+            console.print(
+                "[bold red]WHOIS lookup requires a domain name, not an IP address.[/bold red]"
+            )
+            return 1
+
+        try:
+            whois_results = lookup_whois(target, timeout=config["timeout"])
+        except WHOISLookupError as error:
+            console.print(f"[bold red]WHOIS lookup failed:[/bold red] {error}")
+            logger.error("WHOIS lookup failed: %s", error)
+            return 1
+
+        table = Table(title="WHOIS Information")
+        table.add_column("Field", style="cyan")
+        table.add_column("Value", style="green")
+        for field, value in whois_results.items():
+            table.add_row(field, json.dumps(value, ensure_ascii=False) if isinstance(value, (dict, list)) else str(value))
+        console.print(table)
+
+        output_path = Path(args.output) if args.output else (
+            Path(config["output_dir"]) / f"{target}-whois.json"
+        )
+        report = {
+            "tool": "ReconX",
+            "module": "WHOIS lookup",
+            "target": target,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "whois": whois_results,
+        }
+
+        try:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            with output_path.open("w", encoding="utf-8") as report_file:
+                json.dump(report, report_file, indent=4, ensure_ascii=False)
+                report_file.write("\\n")
+        except OSError as error:
+            console.print(
+                f"[bold red]Could not save JSON report:[/bold red] {error}"
+            )
+            logger.error("Could not save JSON report: %s", error)
+            return 1
+
+        console.print(f"[green]JSON report saved:[/green] {output_path}")
+        logger.info("WHOIS lookup completed for %s", target)
 
     logger.info("ReconX initialized successfully")
     logger.info("Target validated: %s", target)
