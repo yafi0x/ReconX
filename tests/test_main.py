@@ -1,3 +1,4 @@
+import json
 import sys
 from unittest.mock import Mock
 
@@ -7,7 +8,7 @@ from reconx import main as main_module
 
 
 @pytest.fixture
-def cli_dependencies(monkeypatch):
+def cli_dependencies(monkeypatch, tmp_path):
     """Replace side effects so CLI tests stay isolated and deterministic."""
     logger = Mock()
 
@@ -22,7 +23,7 @@ def cli_dependencies(monkeypatch):
                 "version": "1.0.0",
                 "timeout": 5,
                 "max_threads": 10,
-                "output_dir": "reports",
+                "output_dir": str(tmp_path),
             }
         ),
     )
@@ -115,6 +116,12 @@ def test_main_runs_dns_lookup_for_domain(monkeypatch, cli_dependencies):
 
     assert result == 0
     lookup.assert_called_once_with("example.com", timeout=5)
+    report_path = main_module.Path(main_module.load_config.return_value["output_dir"]) / "example.com-dns.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert report["tool"] == "ReconX"
+    assert report["module"] == "DNS lookup"
+    assert report["target"] == "example.com"
+    assert report["records"]["A"] == ["192.0.2.1"]
 
 
 def test_main_rejects_ip_for_dns_lookup(monkeypatch, cli_dependencies):
@@ -142,3 +149,28 @@ def test_main_returns_error_when_dns_lookup_fails(
     result = main_module.main()
 
     assert result == 1
+
+
+def test_main_saves_dns_report_to_custom_output_path(
+    monkeypatch, cli_dependencies, tmp_path
+):
+    output_path = tmp_path / "custom" / "dns-report.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "reconx", "--target", "example.com", "--dns",
+            "--output", str(output_path),
+        ],
+    )
+    monkeypatch.setattr(
+        main_module,
+        "lookup_dns_records",
+        Mock(return_value={"A": ["192.0.2.1"], "AAAA": [], "MX": [], "NS": [], "TXT": []}),
+    )
+
+    result = main_module.main()
+
+    assert result == 0
+    assert output_path.exists()
+    assert json.loads(output_path.read_text(encoding="utf-8"))["target"] == "example.com"
