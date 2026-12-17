@@ -43,7 +43,9 @@ MODULES = [
 MODULE_TITLES = {key: title for key, title, _, _ in MODULES}
 
 DARK = """
-QMainWindow, QWidget { background:#0B0F1A; color:#E5E7EB; font-family:'Inter','Segoe UI',sans-serif; font-size:10pt; }
+QMainWindow { background:#0B0F1A; }
+QWidget { background:transparent; color:#E5E7EB; font-family:'Inter','Segoe UI',sans-serif; font-size:10pt; }
+QLabel, QCheckBox { background:transparent; }
 QFrame#Sidebar { background:#0D1320; border-right:1px solid #1F2937; }
 QFrame#Topbar { background:#0B0F1A; border-bottom:1px solid #1F2937; }
 QFrame#Panel, QFrame#ModuleCard, QFrame#MetricCard { background:#121826; border:1px solid #1F2937; border-radius:10px; }
@@ -86,7 +88,9 @@ QScrollArea { border:0; }
 """
 
 LIGHT = """
-QMainWindow, QWidget { background:#F5F7FB; color:#182235; font-family:'Inter','Segoe UI',sans-serif; font-size:10pt; }
+QMainWindow { background:#F5F7FB; }
+QWidget { background:transparent; color:#182235; font-family:'Inter','Segoe UI',sans-serif; font-size:10pt; }
+QLabel, QCheckBox { background:transparent; }
 QFrame#Sidebar { background:#FFFFFF; border-right:1px solid #E3E8F0; }
 QFrame#Topbar { background:#F5F7FB; border-bottom:1px solid #E3E8F0; }
 QFrame#Panel, QFrame#ModuleCard, QFrame#MetricCard { background:#FFFFFF; border:1px solid #E1E7F0; border-radius:10px; }
