@@ -1,3 +1,10 @@
+<p align="center">
+  <img src="reconx-banner.png" width="100%" alt="ReconX Banner">
+</p>
+
+<p align="center">
+  <img src="reconx-logo-1024.png" width="150" alt="ReconX Logo">
+</p>
 
 # ReconX
 
