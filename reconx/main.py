@@ -17,6 +17,7 @@ from reconx.whois_lookup import WHOISLookupError, lookup_whois
 from reconx.subdomain_discovery import (
     SubdomainDiscoveryError, discover_subdomains,
 )
+from reconx.tls_inspection import TLSInspectionError, inspect_tls_certificate
 
 
 console = Console()
@@ -105,6 +106,11 @@ def main():
         "--subdomains",
         action="store_true",
         help="Discover subdomains from public Certificate Transparency logs (passive).",
+    )
+    lookup_group.add_argument(
+        "--tls",
+        action="store_true",
+        help="Inspect the TLS certificate on the target host (port 443).",
     )
     lookup_group.add_argument(
         "--whois",
@@ -250,6 +256,53 @@ def main():
 
         console.print(f"[green]JSON report saved:[/green] {output_path}")
         logger.info("Passive subdomain discovery completed for %s", target)
+
+
+    if args.tls:
+        try:
+            tls_results = inspect_tls_certificate(
+                target, timeout=config["timeout"]
+            )
+        except TLSInspectionError as error:
+            console.print(f"[bold red]TLS inspection failed:[/bold red] {error}")
+            logger.error("TLS inspection failed: %s", error)
+            return 1
+
+        table = Table(title="TLS Certificate Inspection")
+        table.add_column("Field", style="cyan")
+        table.add_column("Value", style="green")
+        for field, value in tls_results.items():
+            table.add_row(
+                field,
+                json.dumps(value, ensure_ascii=False)
+                if isinstance(value, (dict, list)) else str(value),
+            )
+        console.print(table)
+
+        output_path = Path(args.output) if args.output else (
+            Path(config["output_dir"]) / f"{target}-tls.json"
+        )
+        report = {
+            "tool": "ReconX",
+            "module": "TLS certificate inspection",
+            "target": target,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "tls": tls_results,
+        }
+        try:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            with output_path.open("w", encoding="utf-8") as report_file:
+                json.dump(report, report_file, indent=4, ensure_ascii=False)
+                report_file.write("\n")
+        except OSError as error:
+            console.print(
+                f"[bold red]Could not save JSON report:[/bold red] {error}"
+            )
+            logger.error("Could not save JSON report: %s", error)
+            return 1
+
+        console.print(f"[green]JSON report saved:[/green] {output_path}")
+        logger.info("TLS inspection completed for %s", target)
 
     if args.whois:
         try:
