@@ -4,7 +4,7 @@
 
 # ReconX
 
-<p align="center"><strong>Discover. Analyze. Understand.</strong><br>A modular Python reconnaissance and automation toolkit.</p>
+<p align="center"><strong>Discover. Analyze. Understand.</strong><br>A modular Python reconnaissance toolkit for authorized security testing.</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Language-Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
@@ -12,7 +12,31 @@
   <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License">
 </p>
 
-ReconX brings essential reconnaissance workflows into one organized, extensible command-line tool built for learning and authorized security testing.
+ReconX brings common reconnaissance tasks into one organized command-line application. It combines DNS and WHOIS lookups, passive subdomain discovery, TLS inspection, and HTTP security-header analysis with structured reports.
+
+Built with Python and Rich, ReconX is designed to be understandable, extensible, and useful for learning and authorized security assessments.
+
+## Features
+
+| Module | What it does |
+| --- | --- |
+| **DNS lookup** | Retrieves A, AAAA, MX, NS, and TXT records for a domain. |
+| **WHOIS lookup** | Retrieves available domain registration information. |
+| **Passive subdomain discovery** | Collects publicly listed subdomains from Certificate Transparency data (crt.sh). It does not perform active brute-force discovery. |
+| **TLS inspection** | Connects to the target on port 443 and inspects its TLS certificate details. |
+| **HTTP security headers** | Checks common browser security headers returned by the target's HTTPS endpoint and reports which are present or missing. |
+| **JSON and HTML reporting** | Saves structured JSON data and a standalone HTML report for each lookup. |
+| **Target validation** | Validates domain and IP input and blocks incompatible module/target combinations. |
+| **Configuration and logging** | Loads settings from JSON configuration and records application events and errors. |
+| **Cross-platform tests** | Includes Pytest coverage and GitHub Actions CI for Windows and Linux. |
+
+### Designed for practical use
+
+- Clear, colorized terminal output powered by [Rich](https://github.com/Textualize/rich).
+- Helpful CLI descriptions, examples, and version information.
+- Configurable request timeout, thread limit, and report output directory.
+- Custom JSON report path with the matching HTML report saved alongside it.
+- Graceful handling of expected errors, unexpected failures, and keyboard interruption.
 
 ## ReconX in Action
 
@@ -27,58 +51,35 @@ ReconX brings essential reconnaissance workflows into one organized, extensible 
   <img src="assets/reconx-windows.png" width="90%" alt="ReconX Windows screenshot">
 </p>
 
-## Features
+## Requirements
 
-- Polished Rich-powered CLI with grouped help, usage examples, and domain/IP validation
-- DNS lookup: A, AAAA, MX, NS, and TXT records
-- WHOIS registration lookup
-- Passive subdomain discovery from Certificate Transparency logs
-- TLS certificate inspection
-- Passive HTTP security-header analysis (HTTPS)
-- Automatic JSON and self-contained HTML reports for every lookup
-- Custom JSON report path, with its matching HTML file saved beside it
-- JSON configuration, logging, and automated Pytest coverage
-
-## Project Structure
-
-```text
-ReconX/
-├── .github/workflows/ci.yml
-├── assets/
-├── config/settings.json
-├── reconx/
-│   ├── main.py
-│   ├── validator.py
-│   ├── config.py
-│   ├── logger.py
-│   ├── dns_lookup.py
-│   ├── whois_lookup.py
-│   ├── subdomain_discovery.py
-│   ├── tls_inspection.py
-│   └── reporting.py
-├── reports/
-├── tests/
-├── reconx-banner.png
-├── requirements.txt
-└── LICENSE
-```
+- Python 3.10 or newer
+- Windows or Linux
+- Internet access for remote lookups
 
 ## Installation
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/yafi0x/ReconX.git
 cd ReconX
+```
+
+Create a virtual environment:
+
+```bash
 python -m venv .venv
 ```
 
-Activate the environment:
+Activate it:
 
 **Windows PowerShell**
 ```powershell
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 ```
 
-**Linux / macOS**
+**Linux**
 ```bash
 source .venv/bin/activate
 ```
@@ -91,54 +92,136 @@ python -m pip install -r requirements.txt
 
 ## Usage
 
+Run ReconX from the repository root. Each command accepts one target and one lookup module at a time.
+
+### Help and version
+
 ```bash
 python -m reconx.main --help
 python -m reconx.main --version
+```
+
+### Run a lookup
+
+**DNS records**
+```bash
 python -m reconx.main --target example.com --dns
-python -m reconx.main --target example.com --subdomains
-python -m reconx.main --target example.com --tls
+```
+
+**WHOIS registration information**
+```bash
 python -m reconx.main --target example.com --whois
+```
+
+**Passive subdomain discovery**
+```bash
+python -m reconx.main --target example.com --subdomains
+```
+
+**TLS certificate inspection**
+```bash
+python -m reconx.main --target example.com --tls
+```
+
+**HTTPS security headers**
+```bash
 python -m reconx.main --target example.com --http-headers
 ```
 
-Each lookup automatically creates two files in the configured output directory (default: `reports/`):
+Replace `example.com` with a domain you own or are explicitly authorized to assess. DNS, WHOIS, and passive subdomain discovery require a domain name; TLS and HTTP header inspection connect to the host.
 
-- `<target>-<module>.json` — machine-readable structured data.
-- `<target>-<module>.html` — standalone report that can be opened in a browser.
+### Choose a custom report path
 
-For example, DNS lookup creates `reports/example.com-dns.json` and `reports/example.com-dns.html`.
-
-Choose a custom JSON path with `--output`. The HTML report uses the same path with an `.html` extension:
+Use `--output` to set the JSON report path. ReconX saves the matching HTML report beside it, using the same filename:
 
 ```bash
-python -m reconx.main --target example.com --dns --output reports/custom-dns.json
+python -m reconx.main --target example.com --dns --output reports/example-dns.json
 ```
 
-Both reports contain the module, target, UTC generation time, and results. Dynamic values are escaped in HTML output. HTTP header analysis checks common browser security headers on the final HTTPS response; presence alone does not guarantee a secure configuration.
+This creates:
+
+```text
+reports/
+├── example-dns.json
+└── example-dns.html
+```
+
+### Report contents
+
+By default, reports are saved in the configured output directory (normally `reports/`). Each report includes the tool name, selected module, target, UTC generation timestamp, and module results.
+
+- **JSON** is suitable for parsing, automation, and further analysis.
+- **HTML** is a self-contained report that can be opened in a web browser.
+
+HTTP security-header results show whether each checked header was present and its returned value. A present header does not, by itself, guarantee that a website is secure.
+
+## Configuration and logs
+
+ReconX reads its settings from `config/settings.json`. The configuration controls application options such as request timeout, maximum threads, and report output directory.
+
+Application logs are written to `reports/reconx.log`. If an unexpected application error occurs, check this log for diagnostic details.
 
 ## Testing
+
+Install the project dependencies, activate the virtual environment, and run:
 
 ```bash
 python -m pytest -v
 ```
 
-GitHub Actions runs tests on Windows and Linux when changes are pushed or a pull request is opened.
+GitHub Actions automatically runs the test suite on Windows and Linux when changes are pushed or a pull request is opened.
 
-## Technologies
+## Project Structure
 
-Python, Rich, dnspython, python-whois, standard-library HTML/JSON/SSL/socket modules, Pytest, and GitHub Actions.
+```text
+ReconX/
+├── .github/
+│   └── workflows/
+├── assets/
+├── config/
+│   └── settings.json
+├── reconx/
+│   ├── main.py
+│   ├── validator.py
+│   ├── config.py
+│   ├── logger.py
+│   ├── dns_lookup.py
+│   ├── whois_lookup.py
+│   ├── subdomain_discovery.py
+│   ├── tls_inspection.py
+│   ├── http_headers.py
+│   └── reporting.py
+├── reports/
+├── tests/
+├── reconx-banner.png
+├── requirements.txt
+└── LICENSE
+```
+
+## Technology Stack
+
+- **Language:** Python
+- **Terminal interface:** Rich
+- **DNS:** dnspython
+- **WHOIS:** python-whois
+- **Testing:** Pytest
+- **Automation:** GitHub Actions
+- **Reporting and networking:** Python standard library (JSON, HTML, SSL, sockets, and related modules)
 
 ## Roadmap
 
-- [x] CLI, validation, configuration, and logging
-- [x] DNS, WHOIS, passive subdomain discovery, and TLS inspection
+- [x] CLI, target validation, configuration, and logging
+- [x] DNS and WHOIS lookups
+- [x] Passive subdomain discovery
+- [x] TLS certificate inspection
+- [x] HTTP security-header analysis
 - [x] JSON and HTML report generation
-- [x] HTTP security header analysis
+- [x] Windows and Linux CI testing
 - [ ] Web technology fingerprinting
 
 ## Responsible Use
 
-ReconX does not currently verify ownership or permission for a target. You are responsible for ensuring that you own the systems you access or have explicit permission to test. Unauthorized reconnaissance may violate applicable laws and policies.
+ReconX is intended for learning and authorized security testing. It does not verify that you own a target or have permission to assess it. You are responsible for obtaining authorization before running lookups against systems you do not own. Unauthorized reconnaissance may violate applicable laws or terms of service.
 
 ## License
 
