@@ -211,9 +211,9 @@ GitHub Actions automatically runs the test suite when changes are pushed to the 
 
 ## Responsible Use
 
-ReconX is developed for educational purposes and authorized security assessments only.
+ReconX does not currently verify ownership or permission for a target. The removed `authorized_only` option did not enforce authorization and must not be treated as a security control.
 
-Only assess systems that you own or have explicit permission to test. Unauthorized scanning or reconnaissance may violate applicable laws and policies.
+You are responsible for ensuring that you own the systems you assess or have explicit permission to test them. Unauthorized reconnaissance may violate applicable laws and policies.
 
 ---
 
