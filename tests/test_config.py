@@ -46,6 +46,18 @@ def test_load_config_does_not_mutate_default_settings(tmp_path, monkeypatch):
     assert config_module.DEFAULT_CONFIG == original_defaults
 
 
+def test_load_config_ignores_legacy_authorized_only_setting(tmp_path, monkeypatch):
+    config_file = write_config(
+        tmp_path,
+        json.dumps({"authorized_only": True}),
+    )
+    monkeypatch.setattr(config_module, "CONFIG_FILE", config_file)
+
+    settings = config_module.load_config()
+
+    assert "authorized_only" not in settings
+
+
 def test_load_config_rejects_invalid_json(tmp_path, monkeypatch):
     config_file = write_config(tmp_path, "{invalid json")
     monkeypatch.setattr(config_module, "CONFIG_FILE", config_file)
@@ -77,18 +89,4 @@ def test_load_config_rejects_invalid_max_threads(tmp_path, monkeypatch, max_thre
     monkeypatch.setattr(config_module, "CONFIG_FILE", config_file)
 
     with pytest.raises(RuntimeError, match="Max threads must be a positive integer"):
-        config_module.load_config()
-
-
-@pytest.mark.parametrize("authorized_only", ["true", 1, None])
-def test_load_config_rejects_non_boolean_authorized_only(
-    tmp_path, monkeypatch, authorized_only
-):
-    config_file = write_config(
-        tmp_path,
-        json.dumps({"authorized_only": authorized_only}),
-    )
-    monkeypatch.setattr(config_module, "CONFIG_FILE", config_file)
-
-    with pytest.raises(RuntimeError, match="authorized_only must be true or false"):
         config_module.load_config()
