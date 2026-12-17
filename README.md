@@ -68,6 +68,7 @@ The DNS lookup feature retrieves A, AAAA, MX, NS, and TXT records for a domain.
 - Command-line interface powered by Rich
 - Domain and IP address validation
 - DNS record lookup for A, AAAA, MX, NS, and TXT records
+- WHOIS domain-registration information lookup
 - Automatic JSON reports for DNS lookup results, with a custom output path option
 - JSON-based configuration management
 - Application logging
@@ -75,7 +76,6 @@ The DNS lookup feature retrieves A, AAAA, MX, NS, and TXT records for a domain.
 
 ### Planned Features
 
-- WHOIS information gathering
 - Passive subdomain discovery
 - Port scanning with Nmap
 - HTTP header analysis
@@ -102,6 +102,7 @@ ReconX/
 │   ├── main.py
 │   ├── validator.py
 │   ├── dns_lookup.py
+│   ├── whois_lookup.py
 │   ├── config.py
 │   └── logger.py
 ├── reports/
@@ -203,7 +204,15 @@ Choose a custom report path with `--output`:
 python -m reconx.main --target example.com --dns --output reports/example-report.json
 ```
 
-Each report includes the tool name, module, target, UTC generation timestamp, and DNS records.
+Each DNS report includes the tool name, module, target, UTC generation timestamp, and DNS records.
+
+Retrieve WHOIS registration information:
+
+```bash
+python -m reconx.main --target example.com --whois
+```
+
+WHOIS results are saved by default to `reports/<domain>-whois.json`. Use `--output` to choose a custom report path. WHOIS information may be incomplete or privacy-protected depending on the registrar and registry.
 
 ---
 
@@ -241,7 +250,7 @@ GitHub Actions automatically runs the test suite when changes are pushed to the 
 - [x] Automated tests
 - [x] DNS reconnaissance (A, AAAA, MX, NS, TXT)
 - [x] JSON export for DNS results
-- [ ] WHOIS lookup
+- [x] WHOIS lookup with JSON export
 - [ ] Passive subdomain discovery
 - [ ] Port scanning
 - [ ] Web reconnaissance
