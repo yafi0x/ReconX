@@ -174,3 +174,30 @@ def test_main_saves_dns_report_to_custom_output_path(
     assert result == 0
     assert output_path.exists()
     assert json.loads(output_path.read_text(encoding="utf-8"))["target"] == "example.com"
+
+
+
+def test_main_returns_error_when_dns_json_report_cannot_be_saved(
+    monkeypatch, cli_dependencies, tmp_path
+):
+    blocked_parent = tmp_path / "not-a-directory"
+    blocked_parent.write_text("occupied", encoding="utf-8")
+    output_path = blocked_parent / "dns-report.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "reconx", "--target", "example.com", "--dns",
+            "--output", str(output_path),
+        ],
+    )
+    monkeypatch.setattr(
+        main_module,
+        "lookup_dns_records",
+        Mock(return_value={"A": [], "AAAA": [], "MX": [], "NS": [], "TXT": []}),
+    )
+
+    result = main_module.main()
+
+    assert result == 1
+    cli_dependencies.error.assert_called_once()
