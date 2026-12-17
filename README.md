@@ -28,6 +28,7 @@
 </p>
 
 ---
+
 ## ReconX in Action
 
 <p align="center">
@@ -35,6 +36,16 @@
        width="90%"
        alt="ReconX terminal demonstration">
 </p>
+
+## DNS Lookup in Action
+
+<p align="center">
+  <img src="assets/dns-demo.png"
+       width="90%"
+       alt="ReconX DNS lookup results for google.com">
+</p>
+
+The DNS lookup feature retrieves A, AAAA, MX, NS, and TXT records for a domain.
 
 ## Table of Contents
 
@@ -81,7 +92,8 @@ ReconX/
 │   └── workflows/
 │       └── ci.yml
 ├── assets/
-│   └── reconx-demo.png
+│   ├── reconx-demo.png
+│   └── dns-demo.png
 ├── config/
 │   └── settings.json
 ├── reconx/
