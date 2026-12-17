@@ -25,7 +25,7 @@ from reconx.config import load_config
 from reconx.validator import validate_target
 from reconx.dns_lookup import lookup_dns_records
 from reconx.whois_lookup import lookup_whois
-from reconx.subdomain_discovery import discover_subdomains
+from reconx.gui_subdomain import discover_subdomains_resilient
 from reconx.tls_inspection import inspect_tls_certificate
 from reconx.http_headers import inspect_http_security_headers
 from reconx.tech_fingerprint import fingerprint_web_technologies
@@ -193,7 +193,7 @@ class ScanWorker(QObject):
             functions = {
                 "dns": lambda: {"records": lookup_dns_records(target, timeout=timeout)},
                 "whois": lambda: {"whois": lookup_whois(target, timeout=timeout)},
-                "subdomains": lambda: {"source": "crt.sh (Certificate Transparency)", "subdomains": discover_subdomains(target, timeout=timeout)},
+                "subdomains": lambda: {"source": "crt.sh (Certificate Transparency)", "subdomains": discover_subdomains_resilient(target, timeout=max(timeout, 15))},
                 "tls": lambda: {"tls": inspect_tls_certificate(target, timeout=timeout)},
                 "http-headers": lambda: {"http_security_headers": inspect_http_security_headers(target, timeout=timeout)},
                 "tech": lambda: {"technology_fingerprint": fingerprint_web_technologies(target, timeout=timeout)},
