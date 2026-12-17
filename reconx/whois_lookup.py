@@ -1,4 +1,4 @@
-"""WHOIS registration data lookup."""
+"""WHOIS registration lookups for domain names."""
 
 from datetime import date, datetime
 
@@ -6,31 +6,31 @@ import whois
 
 
 class WHOISLookupError(RuntimeError):
-    """Raised when WHOIS information cannot be retrieved."""
+    """Raised when WHOIS lookup cannot be completed."""
 
 
-def _normalize_value(value):
-    """Convert WHOIS values into JSON-serializable values."""
+def _to_json_value(value):
+    """Convert WHOIS values into JSON-compatible values."""
     if isinstance(value, (datetime, date)):
         return value.isoformat()
     if isinstance(value, (list, tuple, set)):
-        return [_normalize_value(item) for item in value]
+        return [_to_json_value(item) for item in value]
     if isinstance(value, dict):
-        return {str(key): _normalize_value(item) for key, item in value.items()}
+        return {str(key): _to_json_value(item) for key, item in value.items()}
     if value is None or isinstance(value, (str, int, float, bool)):
         return value
     return str(value)
 
 
-def lookup_whois(domain: str) -> dict:
-    """Return normalized WHOIS data for a domain."""
+def lookup_whois(domain: str, timeout: float = 5) -> dict:
+    """Return normalized WHOIS registration data for a domain."""
     try:
-        result = whois.whois(domain)
+        result = whois.whois(domain, timeout=timeout)
     except Exception as error:
-        raise WHOISLookupError(f"WHOIS lookup failed: {error}") from error
+        raise WHOISLookupError(f"WHOIS query failed: {error}") from error
 
     if not result:
-        raise WHOISLookupError("No WHOIS information was returned.")
+        raise WHOISLookupError("The WHOIS server returned no registration data.")
 
     try:
         data = dict(result)
@@ -38,11 +38,10 @@ def lookup_whois(domain: str) -> dict:
         raise WHOISLookupError("WHOIS response could not be parsed.") from error
 
     normalized = {
-        str(key): _normalize_value(value)
+        str(key): _to_json_value(value)
         for key, value in data.items()
         if value is not None
     }
     if not normalized:
-        raise WHOISLookupError("No WHOIS information was returned.")
-
+        raise WHOISLookupError("The WHOIS server returned no registration data.")
     return normalized
