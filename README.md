@@ -20,7 +20,7 @@ ReconX brings essential reconnaissance workflows into one organized, extensible 
 
 ## Features
 
-- Rich-powered command-line interface and domain/IP validation
+- Polished Rich-powered CLI with grouped help, usage examples, and domain/IP validation
 - DNS lookup: A, AAAA, MX, NS, and TXT records
 - WHOIS registration lookup
 - Passive subdomain discovery from Certificate Transparency logs
@@ -84,6 +84,7 @@ python -m pip install -r requirements.txt
 
 ```bash
 python -m reconx.main --help
+python -m reconx.main --version
 python -m reconx.main --target example.com --dns
 python -m reconx.main --target example.com --subdomains
 python -m reconx.main --target example.com --tls
@@ -124,7 +125,6 @@ Python, Rich, dnspython, python-whois, standard-library HTML/JSON/SSL/socket mod
 - [x] DNS, WHOIS, passive subdomain discovery, and TLS inspection
 - [x] JSON and HTML report generation
 - [x] HTTP security header analysis
-- [ ] HTTP security header analysis
 - [ ] Web technology fingerprinting
 
 ## Responsible Use
