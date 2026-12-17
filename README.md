@@ -22,6 +22,19 @@
   extensible command-line tool built for learning and authorized security testing.
 </p>
 
+## Table of Contents
+
+- [Features](#features)
+- [Project Structure](#project-structure)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Testing](#testing)
+- [Technologies](#technologies)
+- [Roadmap](#roadmap)
+- [Responsible Use](#responsible-use)
+- [License](#license)
+
+---
 ## Features
 
 ### Current Features
