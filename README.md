@@ -219,6 +219,17 @@ ReconX/
 - [x] Windows and Linux CI testing
 - [ ] Web technology fingerprinting
 
+## Documentation
+
+Detailed guides are available in the [\`docs/\`](docs/index.md) directory:
+
+- [Installation](docs/installation.md)
+- [CLI reference](docs/cli-reference.md)
+- [Configuration and logging](docs/configuration.md)
+- [Reconnaissance modules](docs/modules.md)
+- [Reports](docs/reports.md)
+- [Architecture](docs/architecture.md)
+
 ## Responsible Use
 
 ReconX is intended for learning and authorized security testing. It does not verify that you own a target or have permission to assess it. You are responsible for obtaining authorization before running lookups against systems you do not own. Unauthorized reconnaissance may violate applicable laws or terms of service.
