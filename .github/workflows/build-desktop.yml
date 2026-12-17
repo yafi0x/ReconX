@@ -1,0 +1,65 @@
+name: Build ReconX Desktop (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/pyside6-desktop
+      - main
+    paths:
+      - "reconx/gui.py"
+      - "requirements-gui.txt"
+      - ".github/workflows/build-desktop.yml"
+      - "config/settings.json"
+      - "reconx/*.py"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build Windows Desktop
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install desktop dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-gui.txt pyinstaller
+
+      - name: Run existing test suite
+        run: python -m pytest -v
+
+      - name: Smoke-test GUI initialization
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = "offscreen"
+          python -c "from PySide6.QtWidgets import QApplication; from reconx.gui import MainWindow; app = QApplication([]); window = MainWindow(); assert window.windowTitle().startswith('ReconX Desktop'); print('GUI initialization successful')"
+
+      - name: Build standalone desktop executable
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name ReconX-Desktop --add-data "config/settings.json;config" --add-data "reconx-logo-1024.png;." --collect-all PySide6 --collect-all shiboken6 --collect-all dns --collect-all whois --collect-all certifi reconx/gui.py
+
+      - name: Package desktop application
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force package | Out-Null
+          Copy-Item dist\ReconX-Desktop.exe package\
+          Copy-Item README.md, LICENSE package\
+          Compress-Archive -Path package\* -DestinationPath ReconX-Desktop-Windows-x64.zip
+
+      - name: Upload desktop build
+        uses: actions/upload-artifact@v6
+        with:
+          name: ReconX-Desktop-Windows-x64.zip
+          path: ReconX-Desktop-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
