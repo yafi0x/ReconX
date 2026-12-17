@@ -321,3 +321,43 @@ def test_main_returns_error_when_tls_inspection_fails(
     result = main_module.main()
 
     assert result == 1
+
+
+def test_main_runs_http_security_header_inspection(monkeypatch, cli_dependencies):
+    monkeypatch.setattr(
+        sys, "argv", ["reconx", "--target", "example.com", "--http-headers"]
+    )
+    results = {
+        "host": "example.com",
+        "status_code": 200,
+        "headers_present": 2,
+        "headers_missing": 7,
+        "headers": {},
+    }
+    lookup = Mock(return_value=results)
+    monkeypatch.setattr(main_module, "inspect_http_security_headers", lookup)
+
+    result = main_module.main()
+
+    assert result == 0
+    lookup.assert_called_once_with("example.com", timeout=5)
+    report_path = main_module.Path(main_module.load_config.return_value["output_dir"]) / "example.com-http-headers.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert report["module"] == "HTTP security header analysis"
+    assert report["http_security_headers"]["status_code"] == 200
+
+
+def test_main_returns_error_when_http_header_inspection_fails(
+    monkeypatch, cli_dependencies
+):
+    monkeypatch.setattr(
+        sys, "argv", ["reconx", "--target", "example.com", "--http-headers"]
+    )
+    lookup = Mock(
+        side_effect=main_module.HTTPSecurityHeadersError("connection failed")
+    )
+    monkeypatch.setattr(main_module, "inspect_http_security_headers", lookup)
+
+    result = main_module.main()
+
+    assert result == 1
