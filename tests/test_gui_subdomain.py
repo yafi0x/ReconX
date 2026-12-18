@@ -40,3 +40,20 @@ def test_raises_after_retry_is_exhausted(monkeypatch):
         discover_subdomains_resilient("example.com", retries=1)
 
     assert lookup.call_count == 2
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Certificate Transparency query failed: HTTP Error 503: Service Unavailable",
+        "Certificate Transparency query failed: [Errno 111] Connection refused",
+        "Certificate Transparency query failed: Network is unreachable",
+    ],
+)
+def test_retries_common_temporary_service_and_network_failures(monkeypatch, message):
+    lookup = Mock(side_effect=[SubdomainDiscoveryError(message), ["api.example.com"]])
+    monkeypatch.setattr("reconx.gui_subdomain.discover_subdomains", lookup)
+    monkeypatch.setattr("reconx.gui_subdomain.time.sleep", Mock())
+
+    assert discover_subdomains_resilient("example.com") == ["api.example.com"]
+    assert lookup.call_count == 2

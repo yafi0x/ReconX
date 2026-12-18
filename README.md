@@ -91,6 +91,17 @@ Install dependencies:
 python -m pip install -r requirements.txt
 ```
 
+## Desktop application
+
+ReconX also provides an optional PySide6 desktop application with the same six reconnaissance modules and JSON/HTML reporting.
+
+- **Windows and Linux standalone builds:** open [GitHub Actions](https://github.com/yafi0x/ReconX/actions/workflows/build-desktop.yml), select the latest successful **Build ReconX Desktop** run on `main`, and download the `ReconX-Desktop-Windows-x64` or `ReconX-Desktop-Linux-x64` artifact.
+- **Windows:** extract the ZIP archive and run `ReconX-Desktop.exe`.
+- **Linux:** extract the TAR.GZ archive and run `./install.sh` to install for the current user. The installer creates an application-menu entry. You can also run `./ReconX-Desktop` directly from the extracted folder.
+- **From source:** install `requirements-gui.txt` in your virtual environment, then run `python -m reconx.gui`.
+
+The desktop interface is optional; the CLI remains available through `python -m reconx.main`. See the [Desktop GUI guide](docs/gui.md) for details.
+
 ## Usage
 
 Run ReconX from the repository root. Each command accepts one target and one lookup module at a time.
@@ -201,6 +212,9 @@ ReconX/
 │   ├── installation.md
 │   ├── modules.md
 │   └── reports.md
+├── scripts/
+│   ├── install-linux.sh
+│   └── smoke-test-linux-desktop.sh
 ├── reconx/
 │   ├── __init__.py
 │   ├── config.py
@@ -219,6 +233,7 @@ ReconX/
 ├── tests/
 │   ├── test_config.py
 │   ├── test_dns_lookup.py
+│   ├── test_gui_desktop.py
 │   ├── test_gui_subdomain.py
 │   ├── test_http_headers.py
 │   ├── test_main.py
@@ -233,6 +248,7 @@ ReconX/
 ├── README.md
 ├── reconx-banner.png
 ├── reconx-logo-1024.png
+├── requirements-build.txt
 ├── requirements-gui.txt
 └── requirements.txt
 ```
@@ -261,6 +277,8 @@ The `reports/`, `build/`, and `dist/` directories are generated locally and are 
 - [x] JSON and HTML report generation
 - [x] Windows and Linux CI testing
 - [x] Web technology fingerprinting
+- [x] Optional PySide6 desktop GUI for all six modules
+- [x] Windows and Linux desktop packaging workflows
 
 ## Documentation
 
