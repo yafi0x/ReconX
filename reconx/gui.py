@@ -856,12 +856,39 @@ class MainWindow(QMainWindow):
     def export_report(self):
         if not self.json_path or not Path(self.json_path).exists():
             return
-        destination, _ = QFileDialog.getSaveFileName(self, "Export ReconX report", Path(self.json_path).name, "JSON report (*.json)")
-        if destination:
-            if not destination.lower().endswith(".json"):
-                destination += ".json"
-            Path(destination).write_text(Path(self.json_path).read_text(encoding="utf-8"), encoding="utf-8")
-            QMessageBox.information(self, "Export complete", f"Report exported to:\n{destination}")
+
+        filters = "JSON report (*.json);;HTML report (*.html)"
+        destination, selected_filter = QFileDialog.getSaveFileName(
+            self,
+            "Export ReconX report",
+            Path(self.json_path).name,
+            filters,
+            "JSON report (*.json)",
+        )
+        if not destination:
+            return
+
+        is_html = selected_filter.startswith("HTML")
+        source_path = Path(self.html_path if is_html else self.json_path)
+        extension = ".html" if is_html else ".json"
+        destination_path = Path(destination)
+        if destination_path.suffix.lower() != extension:
+            destination_path = destination_path.with_suffix(extension)
+
+        if not source_path.exists():
+            QMessageBox.warning(
+                self,
+                "Report unavailable",
+                f"The {extension[1:].upper()} report could not be found.",
+            )
+            return
+
+        destination_path.write_bytes(source_path.read_bytes())
+        QMessageBox.information(
+            self,
+            "Export complete",
+            f"Report exported to:\n{destination_path}",
+        )
 
 
 def main():

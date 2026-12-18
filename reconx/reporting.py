@@ -25,7 +25,7 @@ def _render_table(rows: list[dict[str, Any]]) -> str:
             cells.append(f"<td>{_render_value(value)}</td>")
         body_rows.append("<tr>" + "".join(cells) + "</tr>")
     return (
-        '<div class="table-wrap"><table><thead><tr>'
+        '<div class="table-wrap"><table class="data-table"><thead><tr>'
         + head
         + "</tr></thead><tbody>"
         + "".join(body_rows)
@@ -42,6 +42,18 @@ def _render_value(value: Any, key: str | None = None) -> str:
     if isinstance(value, dict):
         if not value:
             return '<span class="muted">No data</span>'
+        # Keep complex module objects out of table cells. Nested tables force
+        # browsers to shrink sibling columns until long values wrap vertically.
+        if any(isinstance(item, dict) for item in value.values()):
+            cards = []
+            for item_key, item_value in value.items():
+                cards.append(
+                    '<section class="object-card">'
+                    f'<h3>{html.escape(_format_label(str(item_key)))}</h3>'
+                    f'<div class="object-content">{_render_value(item_value, str(item_key))}</div>'
+                    '</section>'
+                )
+            return '<div class="object-list">' + "".join(cards) + '</div>'
         rows = []
         for item_key, item_value in value.items():
             rows.append(
@@ -110,9 +122,20 @@ header p {{ margin: 0; color: #dbeafe; }}
 h2 {{ margin: 0 0 14px; font-size: 1.15rem; }}
 .table-wrap {{ width: 100%; overflow-x: auto; }}
 table {{ width: 100%; border-collapse: collapse; font-size: .94rem; }}
-th, td {{ padding: 11px 13px; border-bottom: 1px solid #e8edf4; text-align: left; vertical-align: top; overflow-wrap: anywhere; }}
+.table-wrap {{ max-width: 100%; }}
+.data-table {{ min-width: 560px; }}
+.key-value {{ table-layout: fixed; }}
+.key-value th {{ width: 32%; color: #475569; font-weight: 650; }}
+.key-value td {{ width: 68%; }}
+th, td {{ padding: 11px 13px; border-bottom: 1px solid #e8edf4; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal; }}
 thead th {{ color: #475569; background: #f5f7fb; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }}
-.key-value th {{ width: 220px; color: #475569; font-weight: 650; }}
+.object-list {{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }}
+.object-card {{ min-width: 0; padding: 14px; border: 1px solid #e8edf4; border-radius: 10px; background: #fbfcfe; }}
+.object-card h3 {{ margin: 0 0 10px; color: #334155; font-size: .98rem; }}
+.object-content, .object-content * {{ min-width: 0; }}
+.object-content {{ overflow-wrap: anywhere; }}
+.object-content .table-wrap {{ width: 100%; }}
+.object-content .key-value th {{ width: 32%; }}
 tr:last-child th, tr:last-child td {{ border-bottom: 0; }}
 ul {{ margin: 0; padding-left: 1.25rem; }}
 li + li {{ margin-top: 5px; }}
@@ -123,6 +146,8 @@ footer {{ margin: 26px 2px 0; color: #64748b; font-size: .85rem; text-align: cen
   body {{ padding: 18px 12px; }}
   header, .result-section {{ padding: 18px; }}
   .key-value th {{ width: 38%; }}
+  .data-table {{ min-width: 520px; }}
+  .object-card {{ padding: 12px; }}
 }}
 @media print {{
   :root {{ background: #fff; }}
