@@ -62,6 +62,9 @@ def test_technology_results_render_as_a_table(tmp_path):
     assert "cloudflare" in content
     assert "Technology Fingerprint" in content
     assert "Confidence" in content
+    assert 'class="data-table technology-table"' in content
+    assert ".technology-table { table-layout: fixed; }" in content
+    assert ".technology-table th:nth-child(3) { width: 18%; }" in content
     assert "Medium" in content
     assert "Server: cloudflare" in content
     assert "Fingerprinting is heuristic." in content
