@@ -183,27 +183,61 @@ GitHub Actions automatically runs the test suite on Windows and Linux when chang
 ReconX/
 ├── .github/
 │   └── workflows/
+│       ├── build-binaries.yml
+│       ├── build-desktop.yml
+│       └── ci.yml
 ├── assets/
+│   ├── reconx-linux1.png
+│   ├── reconx-linux2.png
+│   └── reconx-windows.png
 ├── config/
 │   └── settings.json
+├── docs/
+│   ├── architecture.md
+│   ├── cli-reference.md
+│   ├── configuration.md
+│   ├── gui.md
+│   ├── index.md
+│   ├── installation.md
+│   ├── modules.md
+│   └── reports.md
 ├── reconx/
-│   ├── main.py
-│   ├── validator.py
+│   ├── __init__.py
 │   ├── config.py
-│   ├── logger.py
 │   ├── dns_lookup.py
-│   ├── whois_lookup.py
-│   ├── subdomain_discovery.py
-│   ├── tls_inspection.py
+│   ├── gui.py
+│   ├── gui_subdomain.py
 │   ├── http_headers.py
+│   ├── logger.py
+│   ├── main.py
+│   ├── reporting.py
+│   ├── subdomain_discovery.py
 │   ├── tech_fingerprint.py
-│   └── reporting.py
-├── reports/
+│   ├── tls_inspection.py
+│   ├── validator.py
+│   └── whois_lookup.py
 ├── tests/
+│   ├── test_config.py
+│   ├── test_dns_lookup.py
+│   ├── test_gui_subdomain.py
+│   ├── test_http_headers.py
+│   ├── test_main.py
+│   ├── test_reporting.py
+│   ├── test_subdomain_discovery.py
+│   ├── test_tech_fingerprint.py
+│   ├── test_tls_inspection.py
+│   ├── test_validator.py
+│   └── test_whois_lookup.py
+├── .gitignore
+├── LICENSE
+├── README.md
 ├── reconx-banner.png
-├── requirements.txt
-└── LICENSE
+├── reconx-logo-1024.png
+├── requirements-gui.txt
+└── requirements.txt
 ```
+
+The `reports/`, `build/`, and `dist/` directories are generated locally and are not committed.
 
 ## Technology Stack
 
@@ -211,6 +245,8 @@ ReconX/
 - **Terminal interface:** Rich
 - **DNS:** dnspython
 - **WHOIS:** python-whois
+- **HTTP certificate bundle:** certifi
+- **Desktop interface:** PySide6 (optional; install from `requirements-gui.txt`)
 - **Testing:** Pytest
 - **Automation:** GitHub Actions
 - **Reporting and networking:** Python standard library (JSON, HTML, SSL, sockets, and related modules)
@@ -235,6 +271,7 @@ Detailed guides are available in the [`docs/`](docs/index.md) directory:
 - [Configuration and logging](docs/configuration.md)
 - [Reconnaissance modules](docs/modules.md)
 - [Reports](docs/reports.md)
+- [Desktop GUI](docs/gui.md)
 - [Architecture](docs/architecture.md)
 
 ## Responsible Use
