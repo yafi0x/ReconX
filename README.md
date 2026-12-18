@@ -212,6 +212,9 @@ ReconX/
 │   ├── installation.md
 │   ├── modules.md
 │   └── reports.md
+├── scripts/
+│   ├── install-linux.sh
+│   └── smoke-test-linux-desktop.sh
 ├── reconx/
 │   ├── __init__.py
 │   ├── config.py
@@ -230,6 +233,7 @@ ReconX/
 ├── tests/
 │   ├── test_config.py
 │   ├── test_dns_lookup.py
+│   ├── test_gui_desktop.py
 │   ├── test_gui_subdomain.py
 │   ├── test_http_headers.py
 │   ├── test_main.py
@@ -272,6 +276,8 @@ The `reports/`, `build/`, and `dist/` directories are generated locally and are 
 - [x] JSON and HTML report generation
 - [x] Windows and Linux CI testing
 - [x] Web technology fingerprinting
+- [x] Optional PySide6 desktop GUI for all six modules
+- [x] Windows and Linux desktop packaging workflows
 
 ## Documentation
 
