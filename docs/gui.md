@@ -44,14 +44,9 @@ DNS, WHOIS, and passive subdomain discovery require a domain name. TLS inspectio
 
 The GitHub Actions workflow `.github/workflows/build-desktop.yml` builds a standalone Windows executable with PyInstaller and uploads it as the `ReconX-Desktop-Windows-x64.zip` workflow artifact.
 
-The desktop build is separate from the existing CLI packages. The optional GUI dependencies are kept in `requirements-gui.txt`, so installing the CLI requirements does not install PySide6.
+The desktop build is separate from the existing CLI packages. Optional GUI dependencies are kept in `requirements-gui.txt`, and bounded PyInstaller build dependencies are listed in `requirements-build.txt`. Installing the CLI requirements does not install PySide6.
 
 The Linux workflow artifact includes `install.sh`. Extract the archive and run `./install.sh` to install the executable and icon under the current user's data directory and create a working application-menu entry. The executable can also be launched directly from the extracted package with `./ReconX-Desktop`.
-
-## Responsible use
-
-ReconX is intended for learning and authorized security assessments. Only assess systems you own or have explicit permission to test.
-
 
 ## Download the latest desktop build
 
@@ -67,3 +62,8 @@ Workflow artifacts are temporary CI downloads, not versioned GitHub Releases. A 
 ## Build validation
 
 The desktop workflow installs the optional GUI dependencies, runs the full test suite (including the PySide6 GUI tests), smoke-tests the GUI, and builds both standalone applications. The Linux job additionally runs the installer in an isolated temporary home directory and checks that the installed executable launches with Qt's offscreen platform. The Windows job checks that the packaged application remains running after startup.
+
+
+## Responsible use
+
+ReconX is intended for learning and authorized security assessments. Only assess systems you own or have explicit permission to test.
