@@ -118,3 +118,55 @@ def test_close_during_scan_can_be_cancelled(qapp, monkeypatch, tmp_path):
 
     window.thread = None
     window.close()
+
+
+
+def test_scan_worker_runs_all_modules_and_writes_reports(monkeypatch, tmp_path):
+    output_dir = tmp_path / "reports"
+    config = {"timeout": 5, "output_dir": str(output_dir)}
+    expected = {
+        "dns": {"records": {"A": ["192.0.2.10"]}},
+        "whois": {"whois": {"registrar": "Example Registrar"}},
+        "subdomains": {"source": "crt.sh (Certificate Transparency)", "subdomains": ["www.example.com"]},
+        "tls": {"tls": {"issuer": "Example CA"}},
+        "http-headers": {"http_security_headers": {"status_code": 200, "headers": {}}},
+        "tech": {"technology_fingerprint": {"status_code": 200, "technologies": []}},
+    }
+    monkeypatch.setattr(gui, "validate_target", lambda target: (True, target))
+    monkeypatch.setattr(gui, "lookup_dns_records", lambda *a, **k: expected["dns"]["records"])
+    monkeypatch.setattr(gui, "lookup_whois", lambda *a, **k: expected["whois"]["whois"])
+    monkeypatch.setattr(gui, "discover_subdomains_resilient", lambda *a, **k: expected["subdomains"]["subdomains"])
+    monkeypatch.setattr(gui, "inspect_tls_certificate", lambda *a, **k: expected["tls"]["tls"])
+    monkeypatch.setattr(gui, "inspect_http_security_headers", lambda *a, **k: expected["http-headers"]["http_security_headers"])
+    monkeypatch.setattr(gui, "fingerprint_web_technologies", lambda *a, **k: expected["tech"]["technology_fingerprint"])
+
+    def write_html(report, json_path):
+        html_path = Path(json_path).with_suffix(".html")
+        html_path.write_text("<html>test report</html>", encoding="utf-8")
+        return html_path
+
+    monkeypatch.setattr(gui, "save_html_report", write_html)
+
+    worker = gui.ScanWorker(
+        "example.com",
+        ["dns", "whois", "subdomains", "tls", "http-headers", "tech"],
+        config,
+    )
+    completed = []
+    failed = []
+    worker.completed.connect(lambda report, json_path, html_path: completed.append((report, json_path, html_path)))
+    worker.failed.connect(failed.append)
+
+    worker.run()
+
+    assert not failed
+    assert len(completed) == 1
+    report, json_path, html_path = completed[0]
+    assert report["summary"]["modules_completed"] == 6
+    assert report["summary"]["modules_failed_or_skipped"] == 0
+    assert set(report["modules"]) == {"dns", "whois", "subdomains", "tls", "http-headers", "tech"}
+    assert Path(json_path).is_file()
+    assert Path(html_path).is_file()
+    saved = __import__("json").loads(Path(json_path).read_text(encoding="utf-8"))
+    assert saved["target"] == "example.com"
+    assert saved["summary"]["modules_completed"] == 6
