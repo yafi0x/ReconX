@@ -11,8 +11,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QThread, Qt, QUrl, Signal, Slot
-from PySide6.QtGui import QFont, QIcon, QPixmap, QDesktopServices
+from PySide6.QtCore import QObject, QThread, QStandardPaths, Qt, QUrl, Signal, Slot
+from PySide6.QtGui import QCloseEvent, QFont, QIcon, QPixmap, QDesktopServices
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QFrame, QLabel, QLineEdit,
     QPushButton, QVBoxLayout, QHBoxLayout, QGridLayout, QStackedWidget,
@@ -131,7 +131,11 @@ QScrollArea { border:0; }
 
 
 def app_data_dir() -> Path:
-    path = Path.home() / ".reconx"
+    """Return the platform's writable per-user application data directory."""
+    location = QStandardPaths.writableLocation(
+        QStandardPaths.StandardLocation.AppDataLocation
+    )
+    path = Path(location) if location else Path.home() / ".reconx"
     path.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -252,12 +256,20 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.config = load_config()
+        configured_output = Path(
+            self.config.get("output_dir", "reports")
+        ).expanduser()
+        if not configured_output.is_absolute():
+            # Keep desktop reports out of the launcher's working directory,
+            # which may be read-only (for example, /opt or Program Files).
+            self.config["output_dir"] = str(app_data_dir() / configured_output)
         self.dark_mode = True
         self.current_report = {}
         self.json_path = None
         self.html_path = None
         self.thread = None
         self.worker = None
+        self._close_when_scan_finishes = False
         self.module_cards = {}
         self.module_status = {}
         self.history_file = app_data_dir() / "history.json"
@@ -591,7 +603,7 @@ class MainWindow(QMainWindow):
         directory.setWordWrap(True)
         p.addWidget(directory)
         p.addSpacing(14)
-        about = QLabel(f"ReconX Desktop  ·  v{APP_VERSION}\\nSix reconnaissance modules · JSON + HTML reporting")
+        about = QLabel(f"ReconX Desktop  ·  v{APP_VERSION}\nSix reconnaissance modules · JSON + HTML reporting")
         about.setObjectName("Muted")
         p.addWidget(about)
         layout.addWidget(panel)
@@ -681,13 +693,13 @@ class MainWindow(QMainWindow):
         self.report_preview.setPlainText(json.dumps(report, indent=2, ensure_ascii=False))
         self.save_history(report, json_path, html_path)
         self.scan_status.setText("Scan complete")
-        self.log_output.appendPlainText("\\n✓ Scan finished. Reports saved.")
+        self.log_output.appendPlainText("\n✓ Scan finished. Reports saved.")
         self.navigate("results")
 
     @Slot(str)
     def on_scan_failed(self, message):
         self.scan_status.setText("Scan failed")
-        self.log_output.appendPlainText(f"\\n× Scan failed: {message}")
+        self.log_output.appendPlainText(f"\n× Scan failed: {message}")
         QMessageBox.critical(self, "Scan failed", message)
 
     @Slot()
@@ -696,6 +708,26 @@ class MainWindow(QMainWindow):
         self.run_button.setText("Run scan  →")
         self.thread = None
         self.worker = None
+        if self._close_when_scan_finishes:
+            self._close_when_scan_finishes = False
+            self.close()
+
+    def closeEvent(self, event: QCloseEvent):
+        """Defer window shutdown until the worker thread has fully stopped."""
+        if self.thread is not None and self.thread.isRunning():
+            answer = QMessageBox.question(
+                self,
+                "Scan still running",
+                "A reconnaissance scan is still running. Close ReconX after "
+                "the scan finishes?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer == QMessageBox.StandardButton.Yes:
+                self._close_when_scan_finishes = True
+            event.ignore()
+            return
+        event.accept()
 
     def update_results(self, report):
         modules = report.get("modules", {})
@@ -720,7 +752,7 @@ class MainWindow(QMainWindow):
             else:
                 overview.append(f"—  {title}  ·  Not selected")
         overview += ["", "SUMMARY", json.dumps(report.get("summary", {}), indent=2)]
-        self.overview_text.setPlainText("\\n".join(overview))
+        self.overview_text.setPlainText("\n".join(overview))
         self.details_text.setPlainText(json.dumps(modules, indent=2, ensure_ascii=False))
         self.errors_text.setPlainText(json.dumps(errors or {"status": "No module errors."}, indent=2, ensure_ascii=False))
 
@@ -772,7 +804,7 @@ class MainWindow(QMainWindow):
             if not destination.lower().endswith(".json"):
                 destination += ".json"
             Path(destination).write_text(Path(self.json_path).read_text(encoding="utf-8"), encoding="utf-8")
-            QMessageBox.information(self, "Export complete", f"Report exported to:\\n{destination}")
+            QMessageBox.information(self, "Export complete", f"Report exported to:\n{destination}")
 
 
 def main():
