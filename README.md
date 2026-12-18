@@ -248,6 +248,7 @@ ReconX/
 ├── README.md
 ├── reconx-banner.png
 ├── reconx-logo-1024.png
+├── requirements-build.txt
 ├── requirements-gui.txt
 └── requirements.txt
 ```
