@@ -112,4 +112,4 @@ def test_nested_module_results_use_cards_to_prevent_narrow_table_columns(tmp_pat
     assert "*.example.com" in content
     assert "Example Certificate Authority" in content
     assert ".key-value { table-layout: fixed; }" in content
-    assert ".key-value td {{ width: 68%; }}" in content
+    assert ".key-value td { width: 68%; }" in content
