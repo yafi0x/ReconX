@@ -51,3 +51,19 @@ The Linux workflow artifact includes `install.sh`. Extract the archive and run `
 ## Responsible use
 
 ReconX is intended for learning and authorized security assessments. Only assess systems you own or have explicit permission to test.
+
+
+## Download the latest desktop build
+
+The desktop workflow runs automatically for relevant changes on `main` and pull requests targeting `main`. It also supports manual runs from the Actions tab.
+
+1. Open [Build ReconX Desktop](https://github.com/yafi0x/ReconX/actions/workflows/build-desktop.yml).
+2. Select the latest successful run on `main`.
+3. Download the Windows or Linux artifact from the run's **Artifacts** section.
+4. Extract it and launch the platform executable. On Linux, run `./install.sh` for a per-user application-menu entry.
+
+Workflow artifacts are temporary CI downloads, not versioned GitHub Releases. A tagged public release should be created only after the downloaded applications have been tested on clean Windows and Linux machines.
+
+## Build validation
+
+The desktop workflow installs the optional GUI dependencies, runs the full test suite (including the PySide6 GUI tests), smoke-tests the GUI, and builds both standalone applications. The Linux job additionally runs the installer in an isolated temporary home directory and checks that the installed executable launches with Qt's offscreen platform. The Windows job checks that the packaged application remains running after startup.
