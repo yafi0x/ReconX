@@ -44,6 +44,7 @@ MODULE_TITLES = {key: title for key, title, _, _ in MODULES}
 
 DARK = """
 QMainWindow { background:#0B0F1A; }
+QWidget#AppRoot, QStackedWidget { background:#0B0F1A; }
 QWidget { background:transparent; color:#E5E7EB; font-family:'Inter','Segoe UI',sans-serif; font-size:10pt; }
 QLabel, QCheckBox { background:transparent; }
 QFrame#Sidebar { background:#0D1320; border-right:1px solid #1F2937; }
@@ -89,6 +90,7 @@ QScrollArea { border:0; }
 
 LIGHT = """
 QMainWindow { background:#F5F7FB; }
+QWidget#AppRoot, QStackedWidget { background:#F5F7FB; }
 QWidget { background:transparent; color:#182235; font-family:'Inter','Segoe UI',sans-serif; font-size:10pt; }
 QLabel, QCheckBox { background:transparent; }
 QFrame#Sidebar { background:#FFFFFF; border-right:1px solid #E3E8F0; }
@@ -267,6 +269,7 @@ class MainWindow(QMainWindow):
             # which may be read-only (for example, /opt or Program Files).
             self.config["output_dir"] = str(app_data_dir() / configured_output)
         self.dark_mode = True
+        self.theme_buttons = []
         self.current_report = {}
         self.json_path = None
         self.html_path = None
@@ -285,6 +288,7 @@ class MainWindow(QMainWindow):
             self.setWindowIcon(QIcon(str(icon)))
 
         root = QWidget()
+        root.setObjectName("AppRoot")
         outer = QHBoxLayout(root)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
@@ -357,7 +361,7 @@ class MainWindow(QMainWindow):
 
         outer.addWidget(self.sidebar)
         outer.addWidget(self.stack, 1)
-        self.setStyleSheet(DARK)
+        self.apply_theme()
         self.navigate("scan")
         self.refresh_history()
 
@@ -382,8 +386,9 @@ class MainWindow(QMainWindow):
         theme = QPushButton("☼" if self.dark_mode else "◐")
         theme.setObjectName("Secondary")
         theme.setFixedWidth(42)
-        theme.setToolTip("Toggle light and dark appearance")
+        theme.setToolTip("Switch to light appearance" if self.dark_mode else "Switch to dark appearance")
         theme.clicked.connect(self.toggle_theme)
+        self.theme_buttons.append(theme)
         top.addWidget(theme)
         layout.addLayout(top)
         return page, layout
@@ -622,10 +627,27 @@ class MainWindow(QMainWindow):
         if key == "history":
             self.refresh_history()
 
+    def apply_theme(self):
+        """Apply one application-wide palette so every page and child uses the same theme."""
+        stylesheet = DARK if self.dark_mode else LIGHT
+        app = QApplication.instance()
+        if app is not None:
+            # Applying QSS at QApplication scope avoids platform/style inheritance
+            # differences between Windows and Linux Qt widget trees.
+            app.setStyleSheet(stylesheet)
+        for button in self.theme_buttons:
+            button.setText("☼" if self.dark_mode else "◐")
+            button.setToolTip(
+                "Switch to light appearance" if self.dark_mode
+                else "Switch to dark appearance"
+            )
+        self.theme_button.setText(
+            "Switch to light theme" if self.dark_mode else "Switch to dark theme"
+        )
+
     def toggle_theme(self):
         self.dark_mode = not self.dark_mode
-        self.setStyleSheet(DARK if self.dark_mode else LIGHT)
-        self.theme_button.setText("Switch to light theme" if self.dark_mode else "Switch to dark theme")
+        self.apply_theme()
 
     def toggle_all_modules(self, state):
         checked = state == Qt.CheckState.Checked.value
