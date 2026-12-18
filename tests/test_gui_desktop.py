@@ -228,3 +228,32 @@ def test_scan_worker_runs_all_modules_and_writes_reports(monkeypatch, tmp_path):
     saved = __import__("json").loads(Path(json_path).read_text(encoding="utf-8"))
     assert saved["target"] == "example.com"
     assert saved["summary"]["modules_completed"] == 6
+
+
+def test_theme_switching_updates_every_page_and_application_style(
+    qapp, monkeypatch, tmp_path
+):
+    window, _ = make_window(monkeypatch, tmp_path)
+
+    assert qapp.styleSheet() == gui.DARK
+    assert len(window.theme_buttons) == len(window.pages)
+    assert all(button.text() == "☼" for button in window.theme_buttons)
+    assert window.theme_button.text() == "Switch to light theme"
+
+    # A page-header toggle must update the application stylesheet and every
+    # other page toggle, not just the clicked button.
+    window.theme_buttons[0].click()
+
+    assert window.dark_mode is False
+    assert qapp.styleSheet() == gui.LIGHT
+    assert all(button.text() == "◐" for button in window.theme_buttons)
+    assert window.theme_button.text() == "Switch to dark theme"
+
+    # The Settings toggle must switch the entire application back as well.
+    window.theme_button.click()
+
+    assert window.dark_mode is True
+    assert qapp.styleSheet() == gui.DARK
+    assert all(button.text() == "☼" for button in window.theme_buttons)
+    assert window.theme_button.text() == "Switch to light theme"
+    window.close()
