@@ -8,6 +8,7 @@ on:
     paths:
       - "reconx/gui.py"
       - "requirements-gui.txt"
+      - "requirements-build.txt"
       - "requirements.txt"
       - ".github/workflows/build-desktop.yml"
       - "config/settings.json"
