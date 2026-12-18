@@ -83,6 +83,8 @@ jobs:
           python -m pip install -r requirements-gui.txt pyinstaller
       - name: Run test suite
         run: python -m pytest -v
+      - name: Validate Linux installer script
+        run: sh -n scripts/install-linux.sh
       - name: Smoke-test GUI
         env:
           QT_QPA_PLATFORM: offscreen
