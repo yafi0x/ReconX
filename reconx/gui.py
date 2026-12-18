@@ -781,12 +781,12 @@ class MainWindow(QMainWindow):
             message = str(errors[key])
             if message.lower().startswith("skipped:"):
                 issue_lines.append(
-                    f"SKIPPED — {title}\\n  {message.partition(':')[2].strip()}"
+                    f"SKIPPED — {title}\n  {message.partition(':')[2].strip()}"
                 )
             else:
-                issue_lines.append(f"FAILED — {title}\\n  {message}")
+                issue_lines.append(f"FAILED — {title}\n  {message}")
         self.errors_text.setPlainText(
-            "\\n\\n".join(issue_lines)
+            "\n\n".join(issue_lines)
             if issue_lines
             else "No module issues or skipped checks."
         )
