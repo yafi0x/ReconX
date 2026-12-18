@@ -1,4 +1,4 @@
-# Python
+# Python bytecode and package metadata
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -7,11 +7,29 @@ __pycache__/
 .venv/
 venv/
 
-# Logs
+# Build and packaging output
+build/
+dist/
+*.spec
+reconx.ico
+
+# Generated reports and logs
+reports/
 *.log
 
-# Testing
+# Test and coverage output
 .pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Type checking and lint caches
+.mypy_cache/
+.ruff_cache/
+
+# Local environment files
+.env
+.env.*
 
 # Editors
 .vscode/

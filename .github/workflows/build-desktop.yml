@@ -1,0 +1,111 @@
+name: Build ReconX Desktop (Windows + Linux)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/pyside6-desktop
+      - fix/gui-subdomain-timeout
+    paths:
+      - "reconx/gui.py"
+      - "requirements-gui.txt"
+      - ".github/workflows/build-desktop.yml"
+      - "config/settings.json"
+      - "reconx/*.py"
+      - "reconx-logo-1024.png"
+      - "scripts/install-linux.sh"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build Windows Desktop
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-gui.txt pyinstaller pillow
+      - name: Create Windows icon
+        run: |
+          python -c "from PIL import Image; Image.open('reconx-logo-1024.png').convert('RGBA').save('reconx.ico', format='ICO', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])"
+      - name: Run test suite
+        run: python -m pytest -v
+      - name: Smoke-test GUI
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python -c "from PySide6.QtWidgets import QApplication; from reconx.gui import MainWindow; app=QApplication([]); w=MainWindow(); assert w.windowTitle().startswith('ReconX Desktop'); assert len(w.module_cards)==6; print('GUI smoke test passed')"
+      - name: Build Windows executable
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name ReconX-Desktop --icon reconx.ico --add-data "config/settings.json;config" --add-data "reconx-logo-1024.png;." --collect-all PySide6 --collect-all shiboken6 --collect-all dns --collect-all whois --collect-all certifi reconx/gui.py
+      - name: Package Windows app
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force package | Out-Null
+          Copy-Item dist\ReconX-Desktop.exe package\
+          Copy-Item README.md, LICENSE package\
+          Compress-Archive -Path package\* -DestinationPath ReconX-Desktop-Windows-x64.zip
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: ReconX-Desktop-Windows-x64
+          path: ReconX-Desktop-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  build-linux:
+    name: Build Linux Desktop
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install Qt runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-xinerama0 libxcb-xfixes0 libxcb-shape0 libxcb-sync1 libxcb-xkb1 libx11-xcb1
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-gui.txt pyinstaller
+      - name: Run test suite
+        run: python -m pytest -v
+      - name: Validate Linux installer script
+        run: sh -n scripts/install-linux.sh
+      - name: Smoke-test GUI
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python -c "from PySide6.QtWidgets import QApplication; from reconx.gui import MainWindow; app=QApplication([]); w=MainWindow(); assert w.windowTitle().startswith('ReconX Desktop'); assert len(w.module_cards)==6; print('GUI smoke test passed')"
+      - name: Build Linux executable
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name ReconX-Desktop --add-data "config/settings.json:config" --add-data "reconx-logo-1024.png:." --collect-all PySide6 --collect-all shiboken6 --collect-all dns --collect-all whois --collect-all certifi reconx/gui.py
+      - name: Package Linux app
+        run: |
+          mkdir -p package
+          cp dist/ReconX-Desktop package/
+          cp reconx-logo-1024.png package/
+          cp README.md LICENSE package/
+          cp scripts/install-linux.sh package/install.sh
+          chmod +x package/ReconX-Desktop package/install.sh
+          tar -czf ReconX-Desktop-Linux-x64.tar.gz -C package .
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: ReconX-Desktop-Linux-x64
+          path: ReconX-Desktop-Linux-x64.tar.gz
+          if-no-files-found: error
+          retention-days: 30

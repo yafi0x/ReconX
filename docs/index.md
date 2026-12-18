@@ -5,6 +5,7 @@ Welcome to the ReconX documentation.
 ## Guides
 
 - [Installation](installation.md) — prepare ReconX on Windows or Linux.
+- [Desktop GUI](gui.md) — install, run, and build the PySide6 desktop application.
 - [CLI Reference](cli-reference.md) — command-line options and examples.
 - [Configuration and Logging](configuration.md) — settings, timeouts, and logs.
 - [Modules](modules.md) — what each reconnaissance module checks.
