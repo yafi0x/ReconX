@@ -36,7 +36,7 @@ python -m reconx.gui
 4. Review the structured results in the output panel.
 5. Use **Open JSON** or **Open HTML report** to view the generated reports.
 
-Scans run in a background Qt thread so the interface remains responsive. Reports are saved in the configured output directory (normally `reports/`).
+Scans run in a background Qt thread so the interface remains responsive. Relative report paths (normally `reports/`) are stored under the platform's per-user application-data directory, so launching the desktop app from a protected or read-only working directory does not prevent report creation. An absolute `output_dir` in `config/settings.json` is respected.
 
 DNS, WHOIS, and passive subdomain discovery require a domain name. TLS inspection, HTTP security-header inspection, and technology fingerprinting accept a domain or IP address according to the existing module behavior.
 
@@ -45,6 +45,8 @@ DNS, WHOIS, and passive subdomain discovery require a domain name. TLS inspectio
 The GitHub Actions workflow `.github/workflows/build-desktop.yml` builds a standalone Windows executable with PyInstaller and uploads it as the `ReconX-Desktop-Windows-x64.zip` workflow artifact.
 
 The desktop build is separate from the existing CLI packages. The optional GUI dependencies are kept in `requirements-gui.txt`, so installing the CLI requirements does not install PySide6.
+
+The Linux workflow artifact includes `install.sh`. Extract the archive and run `./install.sh` to install the executable and icon under the current user's data directory and create a working application-menu entry. The executable can also be launched directly from the extracted package with `./ReconX-Desktop`.
 
 ## Responsible use
 
