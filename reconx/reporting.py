@@ -16,6 +16,8 @@ def _render_table(rows: list[dict[str, Any]]) -> str:
     if not columns:
         return '<p class="empty">No results found.</p>'
 
+    is_technology_table = {"name", "category", "confidence", "evidence"}.issubset({str(key).lower() for key in columns})
+    table_class = "data-table technology-table" if is_technology_table else "data-table"
     head = "".join(f"<th scope=\"col\">{html.escape(_format_label(str(key)))}</th>" for key in columns)
     body_rows = []
     for row in rows:
@@ -25,7 +27,7 @@ def _render_table(rows: list[dict[str, Any]]) -> str:
             cells.append(f"<td>{_render_value(value)}</td>")
         body_rows.append("<tr>" + "".join(cells) + "</tr>")
     return (
-        '<div class="table-wrap"><table class="data-table"><thead><tr>'
+        f'<div class="table-wrap"><table class="{table_class}"><thead><tr>'
         + head
         + "</tr></thead><tbody>"
         + "".join(body_rows)
@@ -124,6 +126,11 @@ h2 {{ margin: 0 0 14px; font-size: 1.15rem; }}
 table {{ width: 100%; border-collapse: collapse; font-size: .94rem; }}
 .table-wrap {{ max-width: 100%; }}
 .data-table {{ min-width: 560px; }}
+.technology-table {{ table-layout: fixed; }}
+.technology-table th:nth-child(1) {{ width: 24%; }}
+.technology-table th:nth-child(2) {{ width: 22%; }}
+.technology-table th:nth-child(3) {{ width: 18%; }}
+.technology-table th:nth-child(4) {{ width: 36%; }}
 .key-value {{ table-layout: fixed; }}
 .key-value th {{ width: 32%; color: #475569; font-weight: 650; }}
 .key-value td {{ width: 68%; }}
