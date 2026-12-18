@@ -70,6 +70,10 @@ jobs:
           New-Item -ItemType Directory -Force package | Out-Null
           Copy-Item dist\ReconX-Desktop.exe package\
           Copy-Item README.md, LICENSE package\
+          $app = Start-Process -FilePath "package\ReconX-Desktop.exe" -PassThru
+          Start-Sleep -Seconds 8
+          if ($app.HasExited) { throw "ReconX Desktop exited during startup smoke test." }
+          Stop-Process -Id $app.Id -Force
           Compress-Archive -Path package\* -DestinationPath ReconX-Desktop-Windows-x64.zip
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v6
@@ -118,7 +122,7 @@ jobs:
           cp README.md LICENSE package/
           cp scripts/install-linux.sh package/install.sh
           chmod +x package/ReconX-Desktop package/install.sh
-          ./scripts/smoke-test-linux-desktop.sh package
+          sh scripts/smoke-test-linux-desktop.sh package
           tar -czf ReconX-Desktop-Linux-x64.tar.gz -C package .
       - name: Upload Linux artifact
         uses: actions/upload-artifact@v6
