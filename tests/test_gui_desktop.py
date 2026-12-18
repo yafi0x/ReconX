@@ -121,6 +121,64 @@ def test_close_during_scan_can_be_cancelled(qapp, monkeypatch, tmp_path):
 
 
 
+def test_results_dashboard_marks_failed_subdomains_unavailable(
+    qapp, monkeypatch, tmp_path
+):
+    window, _ = make_window(monkeypatch, tmp_path)
+    ct_error = "Certificate Transparency query failed: HTTP Error 404: Not Found"
+    report = {
+        "target": "example.com",
+        "generated_at": "2026-12-18T05:56:50+00:00",
+        "modules": {
+            "dns": {"records": {}},
+            "whois": {"whois": {}},
+            "tls": {"tls": {}},
+            "http-headers": {"http_security_headers": {}},
+            "tech": {"technology_fingerprint": {"technologies": []}},
+        },
+        "errors": {"subdomains": ct_error},
+        "summary": {
+            "modules_selected": 6,
+            "modules_completed": 5,
+            "modules_failed_or_skipped": 1,
+        },
+    }
+
+    window.update_results(report)
+
+    assert window.metric_values["completed"].text() == "5"
+    assert window.metric_values["subdomains"].text() == "—"
+    assert window.metric_hints["subdomains"].text() == "Discovery unavailable"
+    assert "FAILED" in window.overview_text.toPlainText()
+    assert ct_error in window.errors_text.toPlainText()
+    assert "FAILED — Subdomain discovery" in window.errors_text.toPlainText()
+    window.close()
+
+
+def test_results_dashboard_preserves_a_successful_zero_subdomain_result(
+    qapp, monkeypatch, tmp_path
+):
+    window, _ = make_window(monkeypatch, tmp_path)
+    report = {
+        "target": "example.com",
+        "generated_at": "2026-12-18T05:56:50+00:00",
+        "modules": {"subdomains": {"subdomains": []}},
+        "errors": {},
+        "summary": {
+            "modules_selected": 1,
+            "modules_completed": 1,
+            "modules_failed_or_skipped": 0,
+        },
+    }
+
+    window.update_results(report)
+
+    assert window.metric_values["subdomains"].text() == "0"
+    assert window.metric_hints["subdomains"].text() == "From public CT records"
+    assert window.errors_text.toPlainText() == "No module issues or skipped checks."
+    window.close()
+
+
 def test_scan_worker_runs_all_modules_and_writes_reports(monkeypatch, tmp_path):
     output_dir = tmp_path / "reports"
     config = {"timeout": 5, "output_dir": str(output_dir)}

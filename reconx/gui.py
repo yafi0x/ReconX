@@ -145,7 +145,9 @@ def resource_path(name: str) -> Path:
     return base / name
 
 
-def metric_card(label: str, value: str = "—", hint: str = "") -> tuple[QFrame, QLabel]:
+def metric_card(
+    label: str, value: str = "—", hint: str = ""
+) -> tuple[QFrame, QLabel, QLabel | None]:
     frame = QFrame()
     frame.setObjectName("MetricCard")
     box = QVBoxLayout(frame)
@@ -157,11 +159,12 @@ def metric_card(label: str, value: str = "—", hint: str = "") -> tuple[QFrame,
     label_widget.setObjectName("MetricLabel")
     box.addWidget(label_widget)
     box.addWidget(value_label)
+    hint_widget = None
     if hint:
         hint_widget = QLabel(hint)
         hint_widget.setObjectName("Muted")
         box.addWidget(hint_widget)
-    return frame, value_label
+    return frame, value_label, hint_widget
 
 
 class ScanWorker(QObject):
@@ -486,14 +489,16 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.results_target)
         metrics = QGridLayout()
         self.metric_values = {}
+        self.metric_hints = {}
         for i, (key, label, hint) in enumerate([
             ("completed", "Modules completed", "Of the selected checks"),
             ("subdomains", "Subdomains found", "From public CT records"),
             ("technologies", "Technologies", "Fingerprint matches"),
             ("headers", "Headers present", "Of nine common checks"),
         ]):
-            card, value = metric_card(label, "—", hint)
+            card, value, hint_label = metric_card(label, "—", hint)
             self.metric_values[key] = value
+            self.metric_hints[key] = hint_label
             metrics.addWidget(card, 0, i)
         layout.addLayout(metrics)
         self.results_tabs = QTabWidget()
@@ -734,7 +739,18 @@ class MainWindow(QMainWindow):
         errors = report.get("errors", {})
         self.results_target.setText(f"TARGET  /  {report.get('target', '')}")
         self.metric_values["completed"].setText(str(len(modules)))
-        self.metric_values["subdomains"].setText(str(len(modules.get("subdomains", {}).get("subdomains", []))))
+        if "subdomains" in modules:
+            discovered = modules["subdomains"].get("subdomains")
+            self.metric_values["subdomains"].setText(
+                str(len(discovered)) if isinstance(discovered, list) else "—"
+            )
+            self.metric_hints["subdomains"].setText("From public CT records")
+        elif "subdomains" in errors:
+            self.metric_values["subdomains"].setText("—")
+            self.metric_hints["subdomains"].setText("Discovery unavailable")
+        else:
+            self.metric_values["subdomains"].setText("—")
+            self.metric_hints["subdomains"].setText("Not selected")
         self.metric_values["technologies"].setText(str(len(modules.get("tech", {}).get("technology_fingerprint", {}).get("technologies", []))))
         header_data = modules.get("http-headers", {}).get("http_security_headers", {})
         self.metric_values["headers"].setText(f"{header_data.get('headers_present', '—')} / {header_data.get('headers_checked', '—')}")
@@ -748,13 +764,32 @@ class MainWindow(QMainWindow):
             if key in modules:
                 overview.append(f"✓  {title}")
             elif key in errors:
-                overview.append(f"–  {title}  ·  {errors[key]}")
+                raw_error = str(errors[key])
+                if raw_error.lower().startswith("skipped:"):
+                    overview.append(f"–  SKIPPED  ·  {title}  ·  {raw_error.partition(':')[2].strip()}")
+                else:
+                    overview.append(f"×  FAILED  ·  {title}  ·  {raw_error}")
             else:
                 overview.append(f"—  {title}  ·  Not selected")
         overview += ["", "SUMMARY", json.dumps(report.get("summary", {}), indent=2)]
         self.overview_text.setPlainText("\n".join(overview))
         self.details_text.setPlainText(json.dumps(modules, indent=2, ensure_ascii=False))
-        self.errors_text.setPlainText(json.dumps(errors or {"status": "No module errors."}, indent=2, ensure_ascii=False))
+        issue_lines = []
+        for key, title, _, _ in MODULES:
+            if key not in errors:
+                continue
+            message = str(errors[key])
+            if message.lower().startswith("skipped:"):
+                issue_lines.append(
+                    f"SKIPPED — {title}\n  {message.partition(':')[2].strip()}"
+                )
+            else:
+                issue_lines.append(f"FAILED — {title}\n  {message}")
+        self.errors_text.setPlainText(
+            "\n\n".join(issue_lines)
+            if issue_lines
+            else "No module issues or skipped checks."
+        )
 
     def save_history(self, report, json_path, html_path):
         try:
