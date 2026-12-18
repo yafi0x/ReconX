@@ -13,6 +13,7 @@ on:
       - "config/settings.json"
       - "reconx/*.py"
       - "reconx-logo-1024.png"
+      - "scripts/install-linux.sh"
 
 permissions:
   contents: read
@@ -96,17 +97,8 @@ jobs:
           cp dist/ReconX-Desktop package/
           cp reconx-logo-1024.png package/
           cp README.md LICENSE package/
-          cat > package/ReconX-Desktop.desktop <<'EOF'
-          [Desktop Entry]
-          Type=Application
-          Name=ReconX Desktop
-          Comment=Reconnaissance workspace
-          Exec=ReconX-Desktop
-          Icon=reconx-logo-1024
-          Terminal=false
-          Categories=Development;Security;
-          EOF
-          chmod +x package/ReconX-Desktop
+          cp scripts/install-linux.sh package/install.sh
+          chmod +x package/ReconX-Desktop package/install.sh
           tar -czf ReconX-Desktop-Linux-x64.tar.gz -C package .
       - name: Upload Linux artifact
         uses: actions/upload-artifact@v6
