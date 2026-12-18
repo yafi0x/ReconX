@@ -78,3 +78,38 @@ def test_nested_untrusted_values_are_escaped(tmp_path):
     content = path.read_text(encoding="utf-8")
     assert "<script>" not in content
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in content
+
+
+
+def test_nested_module_results_use_cards_to_prevent_narrow_table_columns(tmp_path):
+    report = {
+        "module": "Full reconnaissance",
+        "target": "example.com",
+        "modules": {
+            "tls": {
+                "tls": {
+                    "subject": {"commonName": "*.example.com"},
+                    "issuer": {"organizationName": "Example Certificate Authority"},
+                    "subject_alt_names": ["www.example.com", "api.example.com"],
+                }
+            },
+            "http-headers": {
+                "http_security_headers": {
+                    "headers_missing": 8,
+                    "headers": [
+                        {"name": "Strict-Transport-Security", "present": False, "value": None}
+                    ],
+                }
+            },
+        },
+    }
+    path = save_html_report(report, tmp_path / "full-scan.json")
+    content = path.read_text(encoding="utf-8")
+
+    assert 'class="object-list"' in content
+    assert 'class="object-card"' in content
+    assert "Strict-Transport-Security" in content
+    assert "*.example.com" in content
+    assert "Example Certificate Authority" in content
+    assert ".key-value {{ table-layout: fixed; }}" in content
+    assert ".key-value td {{ width: 68%; }}" in content
