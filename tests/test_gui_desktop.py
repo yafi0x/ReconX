@@ -6,6 +6,11 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+# PySide6 is an optional desktop dependency. Keep the CLI-only test suite
+# collectable; the desktop workflow installs requirements-gui.txt and runs
+# these tests with the GUI dependency available.
+pytest.importorskip("PySide6", reason="PySide6 desktop dependencies are not installed")
+
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QApplication, QMessageBox
 
