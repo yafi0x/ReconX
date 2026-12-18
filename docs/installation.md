@@ -55,3 +55,15 @@ python -m pytest -v
 ```
 
 Run commands from the repository root so the project configuration and package can be found.
+
+
+## Optional desktop application
+
+For the PySide6 interface, install the GUI dependency set instead of the CLI-only requirements:
+
+```bash
+python -m pip install -r requirements-gui.txt
+python -m reconx.gui
+```
+
+See the [Desktop GUI guide](gui.md) for standalone Windows and Linux downloads.
