@@ -1,5 +1,5 @@
-rich
-dnspython
-pytest
-python-whois
-certifi
+rich>=13.7,<15
+dnspython>=2.6,<3
+pytest>=8,<10
+python-whois>=0.9,<1
+certifi>=2024.2.2,<2027
