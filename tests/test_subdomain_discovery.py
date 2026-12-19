@@ -154,3 +154,73 @@ def test_malformed_json_from_one_provider_does_not_discard_other(monkeypatch):
     assert discover_subdomains("example.com", retry_delay=0) == [
         "safe.example.com"
     ]
+
+
+
+def test_crt_sh_404_is_reported_and_certspotter_fallback_is_used(monkeypatch, caplog):
+    opener = Mock(side_effect=[
+        http_error(404),
+        FakeResponse(spotter_payload("api.example.com")),
+    ])
+    monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
+
+    assert discover_subdomains("example.com", retries=0, retry_delay=0) == [
+        "api.example.com"
+    ]
+    assert "crt.sh: failed: HTTP 404" in caplog.text
+
+
+def test_http_429_retries_with_exponential_backoff(monkeypatch):
+    opener = Mock(side_effect=[
+        http_error(429),
+        FakeResponse(crt_payload("www.example.com")),
+        FakeResponse(b"[]"),
+    ])
+    sleep = Mock()
+    monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
+    monkeypatch.setattr("reconx.subdomain_discovery.time.sleep", sleep)
+
+    assert discover_subdomains("example.com", retries=2, retry_delay=0.25) == [
+        "www.example.com"
+    ]
+    sleep.assert_called_once_with(0.25)
+
+
+def test_tls_uses_certifi_ca_bundle(monkeypatch):
+    import reconx.subdomain_discovery as discovery
+
+    opener = Mock(side_effect=[
+        FakeResponse(crt_payload("www.example.com")),
+        FakeResponse(b"[]"),
+    ])
+    monkeypatch.setattr(discovery, "urlopen", opener)
+    monkeypatch.setattr(discovery.certifi, "where", lambda: "/test/ca-bundle.pem")
+
+    discover_subdomains("example.com", retry_delay=0)
+
+    context = opener.call_args_list[0].kwargs["context"]
+    assert context.verify_mode == discovery.ssl.CERT_REQUIRED
+    assert context.check_hostname is True
+    assert opener.call_args_list[0].kwargs["timeout"] == discovery.DEFAULT_TIMEOUT
+
+
+def test_provider_logs_zero_results_and_success(caplog, monkeypatch):
+    opener = Mock(side_effect=[FakeResponse(b"[]"), FakeResponse(b"[]")])
+    monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
+
+    assert discover_subdomains("example.com", retry_delay=0) == []
+    assert "crt.sh: succeeded; returned zero matching subdomains" in caplog.text
+    assert "Cert Spotter: succeeded; returned zero matching subdomains" in caplog.text
+
+
+def test_invalid_json_is_not_retried_but_other_provider_survives(monkeypatch):
+    opener = Mock(side_effect=[
+        FakeResponse(b"{broken"),
+        FakeResponse(spotter_payload("ok.example.com")),
+    ])
+    monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
+
+    assert discover_subdomains("example.com", retries=2, retry_delay=0) == [
+        "ok.example.com"
+    ]
+    assert opener.call_count == 2
