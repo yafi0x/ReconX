@@ -1,0 +1,6 @@
+rich==14.3.4
+dnspython==2.9.2
+pytest==9.2.0
+python-whois==0.9.6
+certifi==2026.11.20
+PyInstaller==6.22.3
