@@ -3,8 +3,7 @@ name: Build ReconX Desktop (Windows + Linux)
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
       - "reconx/gui.py"
       - "requirements-gui.txt"
@@ -15,14 +14,14 @@ on:
       - "reconx/*.py"
       - "reconx-logo-1024.png"
       - "scripts/install-linux.sh"
+      - "scripts/uninstall-linux.sh"
       - "scripts/smoke-test-linux-desktop.sh"
       - "tests/test_gui*.py"
       - "README.md"
       - "docs/gui.md"
       - "docs/installation.md"
   pull_request:
-    branches:
-      - main
+    branches: [main]
     paths:
       - "reconx/**"
       - "requirements*.txt"
@@ -43,46 +42,54 @@ jobs:
     name: Build Windows Desktop
     runs-on: windows-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements-build.txt 'Pillow>=10,<13'
+          python -m pip install -r requirements-build.txt 'Pillow==11.1.0'
       - name: Create Windows icon
         run: |
           python -c "from PIL import Image; Image.open('reconx-logo-1024.png').convert('RGBA').save('reconx.ico', format='ICO', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])"
       - name: Run test suite
         run: python -m pytest -v
-      - name: Smoke-test GUI
+      - name: Smoke-test GUI source
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          python -c "from PySide6.QtWidgets import QApplication; from reconx.gui import MainWindow; app=QApplication([]); w=MainWindow(); assert w.windowTitle().startswith('ReconX Desktop'); assert len(w.module_cards)==6; print('GUI smoke test passed')"
+          python -c "from PySide6.QtWidgets import QApplication; from reconx.gui import MainWindow; app=QApplication([]); w=MainWindow(); assert w.windowTitle().startswith('ReconX Desktop'); assert len(w.module_cards)==6; print('GUI source smoke test passed')"
       - name: Build Windows executable
         run: |
           pyinstaller --noconfirm --clean --onefile --windowed --name ReconX-Desktop --icon reconx.ico --add-data "config/settings.json;config" --add-data "reconx-logo-1024.png;." --collect-all PySide6 --collect-all shiboken6 --collect-all dns --collect-all whois --collect-all certifi reconx/gui.py
-      - name: Package Windows app
+      - name: Package and smoke-test Windows app
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force package | Out-Null
           Copy-Item dist\ReconX-Desktop.exe package\
           Copy-Item README.md, LICENSE package\
+          foreach ($required in @("ReconX-Desktop.exe", "README.md", "LICENSE")) {
+            if (!(Test-Path "package\$required" -PathType Leaf)) { throw "Required package file missing: $required" }
+          }
+          Compress-Archive -Path package\* -DestinationPath ReconX-Desktop-Windows-x64.zip
           $app = Start-Process -FilePath "package\ReconX-Desktop.exe" -PassThru
           Start-Sleep -Seconds 8
-          if ($app.HasExited) { throw "ReconX Desktop exited during startup smoke test." }
+          if ($app.HasExited) { throw "Packaged ReconX Desktop exited during startup smoke test." }
           Stop-Process -Id $app.Id -Force
-          Compress-Archive -Path package\* -DestinationPath ReconX-Desktop-Windows-x64.zip
-      - name: Upload Windows artifact
+      - name: Generate Windows SHA256 checksum
+        env:
+          ARCHIVE: ReconX-Desktop-Windows-x64.zip
+        run: |
+          python -c "import hashlib,os,pathlib; p=pathlib.Path(os.environ['ARCHIVE']); h=hashlib.sha256(p.read_bytes()).hexdigest(); pathlib.Path(str(p)+'.sha256').write_text(f'{h}  {p.name}\n', encoding='ascii')"
+      - name: Upload Windows artifact and checksum
         uses: actions/upload-artifact@v6
         with:
           name: ReconX-Desktop-Windows-x64
-          path: ReconX-Desktop-Windows-x64.zip
+          path: |
+            ReconX-Desktop-Windows-x64.zip
+            ReconX-Desktop-Windows-x64.zip.sha256
           if-no-files-found: error
           retention-days: 30
 
@@ -90,10 +97,8 @@ jobs:
     name: Build Linux Desktop
     runs-on: ubuntu-22.04
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
@@ -107,30 +112,41 @@ jobs:
           python -m pip install -r requirements-build.txt
       - name: Run test suite
         run: python -m pytest -v
-      - name: Validate Linux installer script
-        run: sh -n scripts/install-linux.sh
-      - name: Smoke-test GUI
+      - name: Validate Linux installer scripts
+        run: |
+          sh -n scripts/install-linux.sh
+          sh -n scripts/uninstall-linux.sh
+          sh -n scripts/smoke-test-linux-desktop.sh
+      - name: Smoke-test GUI source
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          python -c "from PySide6.QtWidgets import QApplication; from reconx.gui import MainWindow; app=QApplication([]); w=MainWindow(); assert w.windowTitle().startswith('ReconX Desktop'); assert len(w.module_cards)==6; print('GUI smoke test passed')"
+          python -c "from PySide6.QtWidgets import QApplication; from reconx.gui import MainWindow; app=QApplication([]); w=MainWindow(); assert w.windowTitle().startswith('ReconX Desktop'); assert len(w.module_cards)==6; print('GUI source smoke test passed')"
       - name: Build Linux executable
         run: |
           pyinstaller --noconfirm --clean --onefile --windowed --name ReconX-Desktop --add-data "config/settings.json:config" --add-data "reconx-logo-1024.png:." --collect-all PySide6 --collect-all shiboken6 --collect-all dns --collect-all whois --collect-all certifi reconx/gui.py
-      - name: Package Linux app
+      - name: Package and smoke-test Linux app
         run: |
           mkdir -p package
-          cp dist/ReconX-Desktop package/
-          cp reconx-logo-1024.png package/
+          install -m 755 dist/ReconX-Desktop package/ReconX-Desktop
+          install -m 644 reconx-logo-1024.png package/reconx-logo-1024.png
           cp README.md LICENSE package/
-          cp scripts/install-linux.sh package/install.sh
-          chmod +x package/ReconX-Desktop package/install.sh
+          install -m 755 scripts/install-linux.sh package/install.sh
+          install -m 755 scripts/uninstall-linux.sh package/uninstall.sh
           sh scripts/smoke-test-linux-desktop.sh package
           tar -czf ReconX-Desktop-Linux-x64.tar.gz -C package .
-      - name: Upload Linux artifact
+          tar -tzf ReconX-Desktop-Linux-x64.tar.gz
+      - name: Generate Linux SHA256 checksum
+        env:
+          ARCHIVE: ReconX-Desktop-Linux-x64.tar.gz
+        run: |
+          python -c "import hashlib,os,pathlib; p=pathlib.Path(os.environ['ARCHIVE']); h=hashlib.sha256(p.read_bytes()).hexdigest(); pathlib.Path(str(p)+'.sha256').write_text(f'{h}  {p.name}\n', encoding='ascii')"
+      - name: Upload Linux artifact and checksum
         uses: actions/upload-artifact@v6
         with:
           name: ReconX-Desktop-Linux-x64
-          path: ReconX-Desktop-Linux-x64.tar.gz
+          path: |
+            ReconX-Desktop-Linux-x64.tar.gz
+            ReconX-Desktop-Linux-x64.tar.gz.sha256
           if-no-files-found: error
           retention-days: 30
