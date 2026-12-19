@@ -32,6 +32,24 @@ Current default settings:
 
 If the configuration file is missing, ReconX uses its built-in defaults. Invalid JSON or invalid timeout/thread values cause a configuration error.
 
+### Certificate Transparency provider key
+
+Passive subdomain discovery queries crt.sh and SSLMate Cert Spotter. Cert Spotter allows limited unauthenticated use. For higher-volume or production use, obtain an API key from SSLMate and set it as an environment variable:
+
+**Windows PowerShell (current session):**
+
+```powershell
+$env:CERTSPOTTER_API_KEY = "your-api-key"
+```
+
+**Linux/macOS (current shell):**
+
+```bash
+export CERTSPOTTER_API_KEY="your-api-key"
+```
+
+ReconX reads this variable at runtime and sends it as a Bearer token. Do not hard-code API keys in source code, commit them to Git, or share them in logs or screenshots.
+
 The `authorized_only` setting is ignored. ReconX does not enforce target authorization; users must obtain permission themselves.
 
 ## Logging

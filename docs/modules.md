@@ -26,9 +26,16 @@ Retrieves available domain registration information through the `python-whois` p
 
 Option: `--subdomains`
 
-Queries [crt.sh](https://crt.sh/) for publicly available Certificate Transparency entries. Names are normalized, checked to ensure they belong to the requested domain, deduplicated, and sorted.
+Queries two independent Certificate Transparency providers:
 
-This is passive discovery: ReconX does not brute-force subdomain names or actively scan the discovered hosts. Certificate records may be incomplete, stale, or contain names that are no longer active.
+- [crt.sh](https://crt.sh/) — searches publicly logged certificate records, including historical entries.
+- [SSLMate Cert Spotter](https://sslmate.com/ct_search_api/) — searches its indexed certificate issuances and DNS names.
+
+ReconX aggregates the names returned by both providers, normalizes and validates them against the requested domain, removes duplicates, and sorts the results. Temporary HTTP errors and network timeouts are retried independently. If one provider is unavailable, results from the other are retained. If both fail, the module reports a provider error so the caller can handle it gracefully.
+
+Cert Spotter's unauthenticated API is rate-limited. To use an API key, set the `CERTSPOTTER_API_KEY` environment variable; ReconX sends it as a Bearer token. The integration requests a bounded number of result pages to avoid unbounded API calls.
+
+This is passive discovery: ReconX does not brute-force subdomain names or actively scan the discovered hosts. Certificate records may be incomplete, stale, or contain names that are no longer active. A discovered name is not proof that the host currently resolves or is reachable.
 
 ## TLS certificate inspection
 
