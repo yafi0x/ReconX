@@ -119,18 +119,18 @@ python -m pip install -r requirements.txt
 
 ## Desktop application
 
-ReconX Desktop v1.1.0 is the optional PySide6 GUI edition. It complements the CLI and includes scan results, JSON/HTML report viewing, and scan history.
+ReconX Desktop v1.1.1 is the optional PySide6 GUI edition. It complements the CLI and includes scan results, JSON/HTML report viewing, and scan history.
 
 ### Standalone Windows installation
 
-1. Download `ReconX-Desktop-Windows-x64.zip` from the [v1.1.0 GitHub Release](https://github.com/yafi0x/ReconX/releases/tag/v1.1.0).
+1. Download `ReconX-Desktop-Windows-x64.zip` from the [v1.1.1 GitHub Release](https://github.com/yafi0x/ReconX/releases/tag/v1.1.1).
 2. Right-click the ZIP in File Explorer and choose **Extract All**.
 3. Open the extracted folder and run `ReconX-Desktop.exe`. The application icon is embedded in the executable.
 4. If SmartScreen warns that the app is unsigned, verify the release checksum and source first. If you trust the verified download, choose **More info** and then **Run anyway**. Do not bypass warnings for files from untrusted sources.
 
 ### Standalone Linux installation
 
-1. Download `ReconX-Desktop-Linux-x64.tar.gz` from the [v1.1.0 GitHub Release](https://github.com/yafi0x/ReconX/releases/tag/v1.1.0).
+1. Download `ReconX-Desktop-Linux-x64.tar.gz` from the [v1.1.1 GitHub Release](https://github.com/yafi0x/ReconX/releases/tag/v1.1.1).
 2. Extract the archive and enter the extracted folder:
 
    ```bash
