@@ -289,14 +289,18 @@ def main():
             )
             return 1
 
+        subdomain_warning = None
         try:
             subdomains = discover_subdomains(target, timeout=config["timeout"])
         except SubdomainDiscoveryError as error:
+            # crt.sh is optional; a provider outage must not abort this operation.
+            subdomains = []
+            subdomain_warning = str(error)
             console.print(
-                f"[bold red]Subdomain discovery failed:[/bold red] {error}"
+                f"[bold yellow]Warning: crt.sh unavailable after retries; "
+                f"continuing without CT results:[/bold yellow] {error}"
             )
-            logger.error("Subdomain discovery failed: %s", error)
-            return 1
+            logger.warning("Certificate Transparency discovery unavailable: %s", error)
 
         table = Table(title="Passive Subdomain Discovery (Certificate Transparency)")
         table.add_column("Subdomain", style="green")
@@ -318,6 +322,8 @@ def main():
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "subdomains": subdomains,
         }
+        if subdomain_warning:
+            report["warning"] = subdomain_warning
         try:
             output_path.parent.mkdir(parents=True, exist_ok=True)
             with output_path.open("w", encoding="utf-8") as report_file:
