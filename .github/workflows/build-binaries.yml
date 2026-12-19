@@ -4,11 +4,19 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    tags:
-      - "v*"
+    tags: ["v1.0.*"]
+  pull_request:
+    branches: [main]
+    paths:
+      - "reconx/**"
+      - "requirements*.txt"
+      - ".github/workflows/build-binaries.yml"
+      - "config/settings.json"
+      - "scripts/smoke-test-cli.py"
+      - "README.md"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -22,49 +30,74 @@ jobs:
             archive: ReconX-Windows-x64.zip
           - os: ubuntu-latest
             archive: ReconX-Linux-x64.tar.gz
-
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-
-      - name: Install dependencies and PyInstaller
+          cache: pip
+          cache-dependency-path: requirements-cli-build.txt
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt pyinstaller
-
+          python -m pip install -r requirements-cli-build.txt
+      - name: Run source test suite
+        run: python -m pytest -v
       - name: Build Windows executable
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           pyinstaller --noconfirm --clean --onefile --name ReconX --add-data "config/settings.json;config" --collect-all rich --collect-all dns --collect-all whois --collect-all certifi --hidden-import whois reconx/main.py
-          .\dist\ReconX.exe --version
           New-Item -ItemType Directory -Force package | Out-Null
           Copy-Item dist\ReconX.exe package\
           Copy-Item README.md, LICENSE package\
           Copy-Item config\settings.json package\settings.json.example
           Compress-Archive -Path package\* -DestinationPath ReconX-Windows-x64.zip
-
       - name: Build Linux executable
         if: runner.os == 'Linux'
         shell: bash
         run: |
           pyinstaller --noconfirm --clean --onefile --name ReconX --add-data "config/settings.json:config" --collect-all rich --collect-all dns --collect-all whois --collect-all certifi --hidden-import whois reconx/main.py
-          chmod +x dist/ReconX
-          ./dist/ReconX --version
           mkdir -p package
-          cp dist/ReconX README.md LICENSE package/
+          install -m 755 dist/ReconX package/ReconX
+          cp README.md LICENSE package/
           cp config/settings.json package/settings.json.example
           tar -czf ReconX-Linux-x64.tar.gz -C package .
+      - name: Smoke-test packaged CLI (Windows)
+        if: runner.os == 'Windows'
+        env:
+          ARCHIVE: ${{ matrix.archive }}
+        run: python scripts/smoke-test-cli.py "$env:ARCHIVE" --network-tests
+      - name: Smoke-test packaged CLI (Linux)
+        if: runner.os == 'Linux'
+        env:
+          ARCHIVE: ${{ matrix.archive }}
+        run: python scripts/smoke-test-cli.py "$ARCHIVE" --network-tests
+      - name: Generate SHA256 checksum
+        env:
+          ARCHIVE: ${{ matrix.archive }}
+        run: |
+          python -c "import hashlib,os,pathlib; p=pathlib.Path(os.environ['ARCHIVE']); h=hashlib.sha256(p.read_bytes()).hexdigest(); pathlib.Path(str(p)+'.sha256').write_text(f'{h}  {p.name}\n', encoding='ascii')"
+      - name: Upload assets to the tagged GitHub Release (Windows)
+        if: runner.os == 'Windows' && startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARCHIVE: ${{ matrix.archive }}
+        run: gh release upload "$env:GITHUB_REF_NAME" "$env:ARCHIVE" "$($env:ARCHIVE).sha256" --clobber
 
-      - name: Upload build package
+      - name: Upload assets to the tagged GitHub Release (Linux)
+        if: runner.os == 'Linux' && startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARCHIVE: ${{ matrix.archive }}
+        run: gh release upload "$GITHUB_REF_NAME" "$ARCHIVE" "$ARCHIVE.sha256" --clobber
+
+      - name: Upload build package and checksum
         uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.archive }}
-          path: ${{ matrix.archive }}
+          path: |
+            ${{ matrix.archive }}
+            ${{ matrix.archive }}.sha256
           if-no-files-found: error
           retention-days: 30

@@ -60,6 +60,32 @@ Built with Python and Rich, ReconX is designed to be understandable, extensible,
 
 ## Installation
 
+## Standalone CLI release (v1.0.0)
+
+The CLI archives are self-contained and do not require Python to be installed. Download the appropriate asset from the [v1.0.0 GitHub Release](https://github.com/yafi0x/ReconX/releases/tag/v1.0.0).
+
+**Windows PowerShell**
+
+```powershell
+Expand-Archive .\ReconX-Windows-x64.zip -DestinationPath .\ReconX
+cd .\ReconX
+.\ReconX.exe --help
+.\ReconX.exe --version
+```
+
+**Linux**
+
+```bash
+mkdir ReconX
+tar -xzf ReconX-Linux-x64.tar.gz -C ReconX
+cd ReconX
+chmod +x ReconX
+./ReconX --help
+./ReconX --version
+```
+
+The confirmed executable names are `ReconX.exe` on Windows and `ReconX` on Linux. Verify the matching `.sha256` release asset before running a downloaded archive.
+
 Clone the repository:
 
 ```bash
@@ -93,33 +119,49 @@ python -m pip install -r requirements.txt
 
 ## Desktop application
 
-ReconX Desktop v1.1.0 is the GUI edition of the project. It provides the PySide6 interface and report viewer; the CLI remains available in the source code and in the separate v1.0.0 CLI release. The desktop release is not a replacement for the CLI.
+ReconX Desktop v1.1.0 is the optional PySide6 GUI edition. It complements the CLI and includes scan results, JSON/HTML report viewing, and scan history.
 
-### What's new in v1.1.0
+### Standalone Windows installation
 
-- PySide6 desktop interface for the six reconnaissance modules.
-- Integrated JSON/HTML report viewing and access to generated reports.
-- Standalone Windows x64 and Linux x64 desktop packages.
+1. Download `ReconX-Desktop-Windows-x64.zip` from the [v1.1.0 GitHub Release](https://github.com/yafi0x/ReconX/releases/tag/v1.1.0).
+2. Right-click the ZIP in File Explorer and choose **Extract All**.
+3. Open the extracted folder and run `ReconX-Desktop.exe`. The application icon is embedded in the executable.
+4. If SmartScreen warns that the app is unsigned, verify the release checksum and source first. If you trust the verified download, choose **More info** and then **Run anyway**. Do not bypass warnings for files from untrusted sources.
 
-### Requirements
+### Standalone Linux installation
 
-- Windows 64-bit or Linux 64-bit.
-- The standalone desktop packages do not require a separate Python installation.
-- Linux desktop dependencies can vary by distribution. The package should be tested on the target system; minimal installations may need Qt platform-plugin dependencies such as the xcb runtime libraries. These dependencies have not been verified across all Linux distributions.
+1. Download `ReconX-Desktop-Linux-x64.tar.gz` from the [v1.1.0 GitHub Release](https://github.com/yafi0x/ReconX/releases/tag/v1.1.0).
+2. Extract the archive and enter the extracted folder:
 
-### Installation
+   ```bash
+   mkdir ReconX-Desktop-Linux-x64
+   tar -xzf ReconX-Desktop-Linux-x64.tar.gz -C ReconX-Desktop-Linux-x64
+   cd ReconX-Desktop-Linux-x64
+   ```
 
-1. Download the Windows ZIP or Linux TAR.GZ from [GitHub Releases](https://github.com/yafi0x/ReconX/releases/tag/v1.1.0).
-2. Extract the archive.
-3. On Windows, run `ReconX-Desktop.exe`. On Linux, run `./install.sh` from the extracted directory, or launch `./ReconX-Desktop` directly.
+3. Make the installer executable if needed and install for the current user (no root privileges required):
 
+   ```bash
+   chmod +x install.sh
+   ./install.sh
+   ```
 
-- **Latest standalone release (recommended):** download the Windows x64 ZIP or Linux x64 TAR.GZ from [GitHub Releases](https://github.com/yafi0x/ReconX/releases/latest). Development builds are also available from [GitHub Actions](https://github.com/yafi0x/ReconX/actions/workflows/build-desktop.yml).
-- **Windows:** extract the ZIP archive and run `ReconX-Desktop.exe`.
-- **Linux:** extract the TAR.GZ archive and run `./install.sh` to install for the current user. The installer creates an application-menu entry. You can also run `./ReconX-Desktop` directly from the extracted folder.
-- **From source:** install `requirements-gui.txt` in your virtual environment, then run `python -m reconx.gui`.
+4. Launch **ReconX Desktop** from your applications menu.
+5. To launch directly from the extracted folder instead, run `chmod +x ReconX-Desktop && ./ReconX-Desktop`.
+6. To uninstall, run `./uninstall.sh` from the extracted folder or `${XDG_DATA_HOME:-~/.local/share}/reconx/uninstall.sh` from the installed location. The uninstaller removes only ReconX-owned files and leaves unrelated files in place.
 
-The desktop interface is optional; the CLI remains available through `python -m reconx.main`. See the [Desktop GUI guide](docs/gui.md) for details.
+The Linux installer places the executable and icon under the current user's data directory and creates a `.desktop` application-menu entry. Some minimal Linux distributions may need additional Qt/xcb runtime libraries.
+
+### Run the desktop app from source
+
+Install the GUI dependencies in your virtual environment, then run:
+
+```bash
+python -m pip install -r requirements-gui.txt
+python -m reconx.gui
+```
+
+Development builds are available from [GitHub Actions](https://github.com/yafi0x/ReconX/actions/workflows/build-desktop.yml). See the [Desktop GUI guide](docs/gui.md) for feature details.
 
 ## Usage
 
@@ -223,10 +265,7 @@ Application logs are written to `reports/reconx.log`. If an unexpected applicati
 
 The published standalone binaries are unsigned. Windows SmartScreen or antivirus software may display a warning. Verify the SHA256 digest shown on the GitHub release asset before running a downloaded archive, or build ReconX from source.
 
-Current v1.1.0 asset SHA256 digests:
-
-- **Windows x64 ZIP:** `7a87b8ae7cceece17dfcfefeedd7b95e674947c1b465ef4dc12f3a1b3b24a783`
-- **Linux x64 TAR.GZ:** `dd95ab7b146079b6e1f0d941408dfab4b220e3bbbff3ec14c43f9b9c7e452b9e`
+SHA256 checksum files are attached to the corresponding GitHub Release assets. Download the matching `.sha256` file and verify the archive before running it.
 
 ## Testing
 
@@ -264,6 +303,8 @@ ReconX/
 │   └── reports.md
 ├── scripts/
 │   ├── install-linux.sh
+│   ├── uninstall-linux.sh
+│   ├── smoke-test-cli.py
 │   └── smoke-test-linux-desktop.sh
 ├── reconx/
 │   ├── __init__.py
@@ -299,6 +340,7 @@ ReconX/
 ├── reconx-banner.png
 ├── reconx-logo-1024.png
 ├── requirements-build.txt
+├── requirements-cli-build.txt
 ├── requirements-gui.txt
 └── requirements.txt
 ```

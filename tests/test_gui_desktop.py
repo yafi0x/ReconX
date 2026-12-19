@@ -257,3 +257,72 @@ def test_theme_switching_updates_every_page_and_application_style(
     assert all(button.text() == "☼" for button in window.theme_buttons)
     assert window.theme_button.text() == "Switch to light theme"
     window.close()
+
+
+def test_scan_history_is_persisted_and_openable(qapp, monkeypatch, tmp_path):
+    window, data_dir = make_window(monkeypatch, tmp_path)
+    data_dir.mkdir(parents=True, exist_ok=True)
+    json_path = tmp_path / "reports" / "example.json"
+    html_path = tmp_path / "reports" / "example.html"
+    json_path.parent.mkdir(parents=True)
+    json_path.write_text('{"target": "example.com"}', encoding="utf-8")
+    html_path.write_text("<html>report</html>", encoding="utf-8")
+    opened = []
+    monkeypatch.setattr(
+        gui.QDesktopServices,
+        "openUrl",
+        lambda url: opened.append(url.toLocalFile()) or True,
+    )
+    report = {
+        "target": "example.com",
+        "generated_at": "2026-12-19T00:00:00+00:00",
+        "modules": {"dns": {"records": {}}},
+    }
+
+    window.save_history(report, str(json_path), str(html_path))
+
+    history = __import__("json").loads(
+        (data_dir / "history.json").read_text(encoding="utf-8")
+    )
+    assert history[0]["target"] == "example.com"
+    assert history[0]["json"] == str(json_path)
+    assert history[0]["html"] == str(html_path)
+    assert window.history_table.rowCount() == 1
+    assert window.history_table.item(0, 0).text() == "example.com"
+
+    window.open_history_row(0, 3)
+    assert len(opened) == 1
+    assert Path(opened[0]) == html_path
+    window.close()
+
+
+def test_reports_can_be_exported_as_json_and_html(qapp, monkeypatch, tmp_path):
+    window, _ = make_window(monkeypatch, tmp_path)
+    source_json = tmp_path / "source.json"
+    source_html = tmp_path / "source.html"
+    source_json.write_text('{"target": "example.com"}', encoding="utf-8")
+    source_html.write_text("<html>ReconX report</html>", encoding="utf-8")
+    window.json_path = str(source_json)
+    window.html_path = str(source_html)
+    monkeypatch.setattr(gui.QMessageBox, "information", lambda *args, **kwargs: None)
+
+    json_destination = tmp_path / "exported-json"
+    monkeypatch.setattr(
+        gui.QFileDialog,
+        "getSaveFileName",
+        lambda *args, **kwargs: (str(json_destination), "JSON report (*.json)"),
+    )
+    window.export_report()
+    exported_json = json_destination.with_suffix(".json")
+    assert exported_json.read_bytes() == source_json.read_bytes()
+
+    html_destination = tmp_path / "exported-html"
+    monkeypatch.setattr(
+        gui.QFileDialog,
+        "getSaveFileName",
+        lambda *args, **kwargs: (str(html_destination), "HTML report (*.html)"),
+    )
+    window.export_report()
+    exported_html = html_destination.with_suffix(".html")
+    assert exported_html.read_bytes() == source_html.read_bytes()
+    window.close()

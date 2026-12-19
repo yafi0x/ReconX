@@ -1,10 +1,36 @@
 # Installation
 
-## Requirements
+## Source installation requirements
 
 - Python 3.10 or newer
 - Windows or Linux
 - Internet access for network lookups
+
+## Standalone CLI releases (no Python installation required)
+
+Download the matching archive from the [ReconX v1.0.0 release](https://github.com/yafi0x/ReconX/releases/tag/v1.0.0). Extract it, then run the executable from the extracted directory. The archive contains the executable, `README.md`, `LICENSE`, and `settings.json.example`.
+
+**Windows PowerShell**
+
+```powershell
+Expand-Archive .\ReconX-Windows-x64.zip -DestinationPath .\ReconX
+cd .\ReconX
+.\ReconX.exe --help
+.\ReconX.exe --version
+```
+
+**Linux**
+
+```bash
+mkdir ReconX
+tar -xzf ReconX-Linux-x64.tar.gz -C ReconX
+cd ReconX
+chmod +x ReconX
+./ReconX --help
+./ReconX --version
+```
+
+The executable names above match the current build outputs. Verify the archive's `.sha256` file before running a downloaded binary.
 
 ## 1. Clone the repository
 
