@@ -26,7 +26,7 @@ Current default settings:
 | `app_name` | Application name metadata. |
 | `version` | Version displayed by the CLI and status panel. |
 | `timeout` | Positive timeout, in seconds, passed to supported network lookups. |
-| `max_threads` | Retained configuration value displayed in the run status; current lookup modules do not use it to create worker threads. |
+| `max_threads` | Retained compatibility field; it is not currently used to create worker threads. |
 | `user_agent` | Retained configuration value; current HTTP requests define their user-agent strings in the relevant modules. |
 | `output_dir` | Default directory for generated reports. |
 
