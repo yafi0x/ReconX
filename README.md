@@ -93,7 +93,26 @@ python -m pip install -r requirements.txt
 
 ## Desktop application
 
-ReconX also provides an optional PySide6 desktop application with the same six reconnaissance modules and JSON/HTML reporting.
+ReconX Desktop v1.1.0 is the GUI edition of the project. It provides the PySide6 interface and report viewer; the CLI remains available in the source code and in the separate v1.0.0 CLI release. The desktop release is not a replacement for the CLI.
+
+### What's new in v1.1.0
+
+- PySide6 desktop interface for the six reconnaissance modules.
+- Integrated JSON/HTML report viewing and access to generated reports.
+- Standalone Windows x64 and Linux x64 desktop packages.
+
+### Requirements
+
+- Windows 64-bit or Linux 64-bit.
+- The standalone desktop packages do not require a separate Python installation.
+- Linux desktop dependencies can vary by distribution. The package should be tested on the target system; minimal installations may need Qt platform-plugin dependencies such as the xcb runtime libraries. These dependencies have not been verified across all Linux distributions.
+
+### Installation
+
+1. Download the Windows ZIP or Linux TAR.GZ from [GitHub Releases](https://github.com/yafi0x/ReconX/releases/tag/v1.1.0).
+2. Extract the archive.
+3. On Windows, run `ReconX-Desktop.exe`. On Linux, run `./install.sh` from the extracted directory, or launch `./ReconX-Desktop` directly.
+
 
 - **Latest standalone release (recommended):** download the Windows x64 ZIP or Linux x64 TAR.GZ from [GitHub Releases](https://github.com/yafi0x/ReconX/releases/latest). Development builds are also available from [GitHub Actions](https://github.com/yafi0x/ReconX/actions/workflows/build-desktop.yml).
 - **Windows:** extract the ZIP archive and run `ReconX-Desktop.exe`.
@@ -199,6 +218,15 @@ Do not commit API keys or paste them into issue reports. Discovery can still use
 - Keep TLS certificate verification enabled. Investigate certificate-chain or trust-store problems rather than disabling verification.
 
 Application logs are written to `reports/reconx.log`. If an unexpected application error occurs, check this log for diagnostic details.
+
+## Download verification and security
+
+The published standalone binaries are unsigned. Windows SmartScreen or antivirus software may display a warning. Verify the SHA256 digest shown on the GitHub release asset before running a downloaded archive, or build ReconX from source.
+
+Current v1.1.0 asset SHA256 digests:
+
+- **Windows x64 ZIP:** `7a87b8ae7cceece17dfcfefeedd7b95e674947c1b465ef4dc12f3a1b3b24a783`
+- **Linux x64 TAR.GZ:** `dd95ab7b146079b6e1f0d941408dfab4b220e3bbbff3ec14c43f9b9c7e452b9e`
 
 ## Testing
 
