@@ -49,7 +49,7 @@ fi
 mkdir -p "$APP_DIR" "$APPLICATIONS_DIR"
 install -m 755 "$SOURCE_DIR/ReconX-Desktop" "$APP_DIR/ReconX-Desktop"
 install -m 644 "$SOURCE_DIR/reconx-logo-1024.png" "$APP_DIR/reconx-logo-1024.png"
-printf '%s\\n' "ReconX Desktop" > "$APP_DIR/.reconx-install"
+printf '%s\n' "ReconX Desktop" > "$APP_DIR/.reconx-install"
 
 cat > "$APP_DIR/uninstall.sh" <<'UNINSTALL'
 #!/bin/sh
