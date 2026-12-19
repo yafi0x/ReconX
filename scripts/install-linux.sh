@@ -35,9 +35,21 @@ if [ -e "$DESKTOP_FILE" ] &&
     exit 1
 fi
 
+if { [ -e "$APP_DIR/ReconX-Desktop" ] || [ -e "$APP_DIR/reconx-logo-1024.png" ]; } &&
+   [ ! -f "$APP_DIR/.reconx-install" ]; then
+    if [ ! -f "$APP_DIR/ReconX-Desktop" ] ||
+       [ ! -f "$APP_DIR/reconx-logo-1024.png" ] ||
+       [ ! -f "$DESKTOP_FILE" ] ||
+       ! grep -F "Exec=\"$APP_DIR/ReconX-Desktop\"" "$DESKTOP_FILE" >/dev/null 2>&1; then
+        echo "Refusing to overwrite files in an existing, unrecognized directory: $APP_DIR" >&2
+        exit 1
+    fi
+fi
+
 mkdir -p "$APP_DIR" "$APPLICATIONS_DIR"
 install -m 755 "$SOURCE_DIR/ReconX-Desktop" "$APP_DIR/ReconX-Desktop"
 install -m 644 "$SOURCE_DIR/reconx-logo-1024.png" "$APP_DIR/reconx-logo-1024.png"
+printf '%s\\n' "ReconX Desktop" > "$APP_DIR/.reconx-install"
 
 cat > "$APP_DIR/uninstall.sh" <<'UNINSTALL'
 #!/bin/sh
@@ -56,7 +68,7 @@ if [ -f "$DESKTOP_FILE" ] &&
 fi
 
 # Remove only files owned by ReconX; preserve anything else in the directory.
-rm -f "$APP_DIR/ReconX-Desktop" "$APP_DIR/reconx-logo-1024.png" "$APP_DIR/uninstall.sh"
+rm -f "$APP_DIR/ReconX-Desktop" "$APP_DIR/reconx-logo-1024.png" "$APP_DIR/.reconx-install" "$APP_DIR/uninstall.sh"
 rmdir "$APP_DIR" 2>/dev/null || true
 printf '%s\n' "ReconX Desktop uninstalled for the current user."
 UNINSTALL
