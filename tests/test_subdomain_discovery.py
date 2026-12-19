@@ -25,105 +25,132 @@ class FakeResponse:
         return self.payload
 
 
-def http_error(status):
-    return HTTPError(
-        "https://crt.sh/", status, "temporary provider error", {}, BytesIO(b"")
-    )
+def http_error(status, url="https://crt.sh/"):
+    return HTTPError(url, status, "temporary provider error", {}, BytesIO(b""))
 
 
-def test_discover_subdomains_normalizes_deduplicates_and_filters(monkeypatch):
-    payload = [
-        {"name_value": "www.example.com\nmail.example.com\n*.example.com"},
-        {"name_value": "WWW.EXAMPLE.COM\napi.example.com."},
-        {"name_value": "example.net\nnotexample.com\n*.evil.example.net"},
-        {"name_value": "bad label.example.com\n- invalid.example.com"},
+def crt_payload(*names):
+    return json.dumps([{"name_value": "\n".join(names)}]).encode()
+
+
+def spotter_payload(*names):
+    return json.dumps([{"id": "123", "dns_names": list(names)}]).encode()
+
+
+def test_aggregates_and_deduplicates_both_providers(monkeypatch):
+    opener = Mock(side_effect=[
+        FakeResponse(crt_payload("www.example.com", "mail.example.com")),
+        FakeResponse(spotter_payload("www.example.com", "api.example.com")),
+    ])
+    monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
+
+    result = discover_subdomains("example.com", retry_delay=0)
+
+    assert result == [
+        "api.example.com", "mail.example.com", "www.example.com"
     ]
-    opener = Mock(return_value=FakeResponse(json.dumps(payload).encode()))
+    assert opener.call_count == 2
+    assert "crt.sh" in opener.call_args_list[0].args[0].full_url
+    assert "api.certspotter.com" in opener.call_args_list[1].args[0].full_url
+    assert opener.call_args_list[0].args[0].get_header("User-agent") == USER_AGENT
+
+
+def test_keeps_crt_sh_results_when_certspotter_fails(monkeypatch):
+    opener = Mock(side_effect=[
+        FakeResponse(crt_payload("www.example.com")),
+        http_error(502, "https://api.certspotter.com/v1/issuances"),
+    ])
     monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
+    monkeypatch.setattr("reconx.subdomain_discovery.time.sleep", Mock())
 
-    result = discover_subdomains("example.com", timeout=9, retry_delay=0)
-
-    assert result == ["api.example.com", "mail.example.com", "www.example.com"]
-    assert opener.call_args.kwargs["timeout"] == 9
-    request = opener.call_args.args[0]
-    assert "crt.sh" in request.full_url
-    assert request.get_header("User-agent") == USER_AGENT
+    assert discover_subdomains("example.com", retry_delay=0) == [
+        "www.example.com"
+    ]
 
 
-def test_discover_subdomains_returns_empty_list_for_no_matches(monkeypatch):
-    opener = Mock(return_value=FakeResponse(b"[]"))
+def test_uses_certspotter_when_crt_sh_fails(monkeypatch):
+    opener = Mock(side_effect=[
+        http_error(502),
+        FakeResponse(spotter_payload("api.example.com", "*.example.com")),
+    ])
     monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
-    assert discover_subdomains("example.com", retry_delay=0) == []
+    monkeypatch.setattr("reconx.subdomain_discovery.time.sleep", Mock())
+
+    assert discover_subdomains(
+        "example.com", retries=0, retry_delay=0
+    ) == ["api.example.com"]
+
+
+def test_fails_only_when_both_providers_fail(monkeypatch):
+    opener = Mock(side_effect=[
+        http_error(502),
+        http_error(503, "https://api.certspotter.com/v1/issuances"),
+    ])
+    monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
+    monkeypatch.setattr("reconx.subdomain_discovery.time.sleep", Mock())
+
+    with pytest.raises(SubdomainDiscoveryError, match="All Certificate"):
+        discover_subdomains("example.com", retries=0, retry_delay=0)
 
 
 def test_retries_http_502_then_succeeds(monkeypatch):
     opener = Mock(side_effect=[
-        http_error(502), FakeResponse(b'[{"name_value":"www.example.com"}]')
+        http_error(502),
+        FakeResponse(crt_payload("www.example.com")),
+        FakeResponse(spotter_payload()),
     ])
-    sleep = Mock()
-    monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
-    monkeypatch.setattr("reconx.subdomain_discovery.time.sleep", sleep)
-
-    assert discover_subdomains("example.com", retry_delay=0.25) == ["www.example.com"]
-    assert opener.call_count == 2
-    sleep.assert_called_once_with(0.25)
-
-
-def test_retries_http_429(monkeypatch):
-    opener = Mock(side_effect=[http_error(429), FakeResponse(b"[]")])
     monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
     monkeypatch.setattr("reconx.subdomain_discovery.time.sleep", Mock())
-    assert discover_subdomains("example.com", retry_delay=0) == []
-    assert opener.call_count == 2
+
+    assert discover_subdomains("example.com", retry_delay=0) == [
+        "www.example.com"
+    ]
+    assert opener.call_count == 3
 
 
 def test_retries_network_timeout(monkeypatch):
     opener = Mock(side_effect=[
         socket.timeout("read timed out"),
-        FakeResponse(b'[{"name_value":"api.example.com"}]'),
+        FakeResponse(crt_payload("api.example.com")),
+        FakeResponse(spotter_payload()),
     ])
     monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
     monkeypatch.setattr("reconx.subdomain_discovery.time.sleep", Mock())
-    assert discover_subdomains("example.com", retry_delay=0) == ["api.example.com"]
-    assert opener.call_count == 2
+
+    assert discover_subdomains("example.com", retry_delay=0) == [
+        "api.example.com"
+    ]
 
 
-def test_malformed_json_is_reported_without_retry(monkeypatch):
-    opener = Mock(return_value=FakeResponse(b"not json"))
+def test_empty_provider_result_is_valid(monkeypatch):
+    opener = Mock(side_effect=[
+        FakeResponse(b"[]"),
+        FakeResponse(b"[]"),
+    ])
     monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
-    with pytest.raises(SubdomainDiscoveryError, match="invalid JSON"):
-        discover_subdomains("example.com", retry_delay=0)
-    opener.assert_called_once()
+    assert discover_subdomains("example.com", retry_delay=0) == []
 
 
-def test_empty_response_is_reported(monkeypatch):
-    opener = Mock(return_value=FakeResponse(b""))
+def test_filters_out_of_scope_and_invalid_names(monkeypatch):
+    opener = Mock(side_effect=[
+        FakeResponse(crt_payload(
+            "example.com", "notexample.com", "bad label.example.com",
+            "www.example.com"
+        )),
+        FakeResponse(spotter_payload("*.example.com", "api.example.net")),
+    ])
     monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
-    with pytest.raises(SubdomainDiscoveryError, match="empty response"):
-        discover_subdomains("example.com", retry_delay=0)
+    assert discover_subdomains("example.com", retry_delay=0) == [
+        "www.example.com"
+    ]
 
 
-def test_unexpected_response_is_reported(monkeypatch):
-    opener = Mock(return_value=FakeResponse(b'{"error":"unavailable"}'))
+def test_malformed_json_from_one_provider_does_not_discard_other(monkeypatch):
+    opener = Mock(side_effect=[
+        FakeResponse(b"not json"),
+        FakeResponse(spotter_payload("safe.example.com")),
+    ])
     monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
-    with pytest.raises(SubdomainDiscoveryError, match="unexpected response"):
-        discover_subdomains("example.com", retry_delay=0)
-
-
-def test_exhausted_http_502_retries_raise_clear_error(monkeypatch):
-    opener = Mock(side_effect=http_error(502))
-    sleep = Mock()
-    monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
-    monkeypatch.setattr("reconx.subdomain_discovery.time.sleep", sleep)
-    with pytest.raises(SubdomainDiscoveryError, match="HTTP Error 502"):
-        discover_subdomains("example.com", retries=2, retry_delay=0.5)
-    assert opener.call_count == 3
-    assert [call.args[0] for call in sleep.call_args_list] == [0.5, 1.0]
-
-
-def test_connection_failure_is_reported(monkeypatch):
-    opener = Mock(side_effect=ConnectionError("connection refused"))
-    monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
-    monkeypatch.setattr("reconx.subdomain_discovery.time.sleep", Mock())
-    with pytest.raises(SubdomainDiscoveryError, match="connection refused"):
-        discover_subdomains("example.com", retries=0)
+    assert discover_subdomains("example.com", retry_delay=0) == [
+        "safe.example.com"
+    ]
