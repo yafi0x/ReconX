@@ -261,6 +261,7 @@ def test_theme_switching_updates_every_page_and_application_style(
 
 def test_scan_history_is_persisted_and_openable(qapp, monkeypatch, tmp_path):
     window, data_dir = make_window(monkeypatch, tmp_path)
+    data_dir.mkdir(parents=True, exist_ok=True)
     json_path = tmp_path / "reports" / "example.json"
     html_path = tmp_path / "reports" / "example.html"
     json_path.parent.mkdir(parents=True)
