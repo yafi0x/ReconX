@@ -22,7 +22,8 @@ cd .\ReconX
 **Linux**
 
 ```bash
-tar -xzf ReconX-Linux-x64.tar.gz
+mkdir ReconX
+tar -xzf ReconX-Linux-x64.tar.gz -C ReconX
 cd ReconX
 chmod +x ReconX
 ./ReconX --help
