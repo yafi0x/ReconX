@@ -1,16 +1,19 @@
 """Passive subdomain discovery using multiple public Certificate Transparency providers.
 
-Queries crt.sh and SSLMate Cert Spotter, merges their DNS names, and keeps only
-names belonging to the requested domain. This module does not brute-force names
-or actively scan hosts.
+Queries crt.sh and SSLMate Cert Spotter independently, merges their DNS names,
+and keeps only names belonging to the requested domain.
 """
 import json
+import logging
 import os
 import socket
+import ssl
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
+
+import certifi
 
 CRT_SH_URL = "https://crt.sh/"
 CERTSPOTTER_URL = "https://api.certspotter.com/v1/issuances"
@@ -19,7 +22,8 @@ DEFAULT_RETRIES = 2
 DEFAULT_RETRY_DELAY = 0.5
 MAX_CERTSPOTTER_PAGES = 3
 RETRYABLE_HTTP_STATUSES = {429, 500, 502, 503, 504}
-USER_AGENT = "ReconX/1.1 (+https://github.com/yafi0x/ReconX)"
+USER_AGENT = "ReconX/1.2 (+https://github.com/yafi0x/ReconX)"
+LOGGER = logging.getLogger(__name__)
 
 
 class SubdomainDiscoveryError(RuntimeError):
@@ -55,6 +59,10 @@ def _is_retryable_network_error(error: Exception) -> bool:
     if isinstance(error, (TimeoutError, socket.timeout, ConnectionError)):
         return True
     if isinstance(error, URLError):
+        # Certificate verification errors are configuration/trust failures;
+        # retrying cannot repair the local CA store.
+        if isinstance(error.reason, ssl.SSLCertVerificationError):
+            return False
         return isinstance(
             error.reason, (TimeoutError, socket.timeout, ConnectionError, OSError)
         )
@@ -63,11 +71,12 @@ def _is_retryable_network_error(error: Exception) -> bool:
 
 def _fetch_json(request: Request, timeout: float, retries: int,
                 retry_delay: float):
-    """Fetch and decode JSON, retrying temporary provider/network errors."""
+    """Fetch and decode JSON with verified TLS and bounded exponential backoff."""
     attempts = max(0, int(retries)) + 1
+    tls_context = ssl.create_default_context(cafile=certifi.where())
     for attempt in range(attempts):
         try:
-            with urlopen(request, timeout=timeout) as response:
+            with urlopen(request, timeout=timeout, context=tls_context) as response:
                 payload = response.read()
             if not payload or not payload.strip():
                 raise SubdomainDiscoveryError("Provider returned an empty response.")
@@ -78,10 +87,9 @@ def _fetch_json(request: Request, timeout: float, retries: int,
                     "Provider returned invalid JSON."
                 ) from error
         except HTTPError as error:
+            message = f"HTTP {error.code}: {error.reason}"
             if error.code not in RETRYABLE_HTTP_STATUSES or attempt + 1 >= attempts:
-                raise SubdomainDiscoveryError(
-                    f"HTTP request failed: {error}"
-                ) from error
+                raise SubdomainDiscoveryError(message) from error
             if retry_delay > 0:
                 time.sleep(retry_delay * (2 ** attempt))
         except (URLError, TimeoutError, socket.timeout, ConnectionError, OSError) as error:
@@ -91,9 +99,7 @@ def _fetch_json(request: Request, timeout: float, retries: int,
                 ) from error
             if retry_delay > 0:
                 time.sleep(retry_delay * (2 ** attempt))
-    raise SubdomainDiscoveryError(
-        f"Request failed after {attempts} attempts."
-    )
+    raise SubdomainDiscoveryError(f"Request failed after {attempts} attempts.")
 
 
 def _build_request(url: str) -> Request:
@@ -106,6 +112,7 @@ def _build_request(url: str) -> Request:
 
 def _crt_sh_names(domain: str, timeout: float, retries: int,
                   retry_delay: float) -> set[str]:
+    # urlencode escapes '%' as '%25', producing crt.sh's expected q=%25.domain.
     params = urlencode({"q": f"%.{domain}", "output": "json"})
     entries = _fetch_json(
         _build_request(f"{CRT_SH_URL}?{params}"),
@@ -163,10 +170,9 @@ def discover_subdomains(
 ) -> list[str]:
     """Return deduplicated subdomains aggregated from public CT providers.
 
-    Both crt.sh and SSLMate Cert Spotter are queried independently. A failure
-    from either provider does not discard results from the other. Cert Spotter
-    supports an optional CERTSPOTTER_API_KEY environment variable; unauthenticated
-    access is rate-limited by the provider.
+    Providers are queried independently. Failures are logged and do not discard
+    results from a healthy provider. Cert Spotter optionally accepts
+    CERTSPOTTER_API_KEY as a Bearer token.
     """
     normalized_domain = (
         domain.strip().rstrip(".").encode("idna").decode("ascii").lower()
@@ -185,12 +191,20 @@ def discover_subdomains(
                 normalized_domain, timeout, retries, retry_delay
             )
             successful_providers += 1
-            for name in raw_names:
-                hostname = _normalize_hostname(name, normalized_domain)
-                if hostname:
-                    discovered.add(hostname)
+            provider_names = {
+                hostname for name in raw_names
+                if (hostname := _normalize_hostname(name, normalized_domain))
+            }
+            discovered.update(provider_names)
+            if provider_names:
+                LOGGER.info("%s: succeeded; found %d subdomains.",
+                            provider_name, len(provider_names))
+            else:
+                LOGGER.info("%s: succeeded; returned zero matching subdomains.",
+                            provider_name)
         except SubdomainDiscoveryError as error:
             failures.append(f"{provider_name}: {error}")
+            LOGGER.warning("%s: failed: %s", provider_name, error)
 
     if successful_providers == 0:
         raise SubdomainDiscoveryError(
