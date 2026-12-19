@@ -262,7 +262,7 @@ def test_main_runs_passive_subdomain_discovery(monkeypatch, cli_dependencies):
     report_path = main_module.Path(main_module.load_config.return_value["output_dir"]) / "example.com-subdomains.json"
     report = json.loads(report_path.read_text(encoding="utf-8"))
     assert report["module"] == "Passive subdomain discovery"
-    assert report["source"] == "crt.sh (Certificate Transparency)"
+    assert report["source"] == "crt.sh and SSLMate Cert Spotter (Certificate Transparency)"
     assert report["subdomains"] == ["www.example.com", "mail.example.com"]
 
 
