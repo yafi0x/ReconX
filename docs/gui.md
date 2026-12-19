@@ -57,7 +57,8 @@ The v1.1.0 release provides standalone x64 packages. Python is not required. Dow
 2. Extract it and enter the extracted directory:
 
    ```bash
-   tar -xzf ReconX-Desktop-Linux-x64.tar.gz
+   mkdir ReconX-Desktop-Linux-x64
+   tar -xzf ReconX-Desktop-Linux-x64.tar.gz -C ReconX-Desktop-Linux-x64
    cd ReconX-Desktop-Linux-x64
    ```
 
