@@ -291,7 +291,8 @@ def test_scan_history_is_persisted_and_openable(qapp, monkeypatch, tmp_path):
     assert window.history_table.item(0, 0).text() == "example.com"
 
     window.open_history_row(0, 3)
-    assert opened == [str(html_path)]
+    assert len(opened) == 1
+    assert Path(opened[0]) == html_path
     window.close()
 
 
