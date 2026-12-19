@@ -63,7 +63,7 @@ def test_keeps_crt_sh_results_when_certspotter_fails(monkeypatch):
     monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
     monkeypatch.setattr("reconx.subdomain_discovery.time.sleep", Mock())
 
-    assert discover_subdomains("example.com", retry_delay=0) == [
+    assert discover_subdomains("example.com", retries=0, retry_delay=0) == [
         "www.example.com"
     ]
 
