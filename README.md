@@ -76,7 +76,8 @@ cd .\ReconX
 **Linux**
 
 ```bash
-tar -xzf ReconX-Linux-x64.tar.gz
+mkdir ReconX
+tar -xzf ReconX-Linux-x64.tar.gz -C ReconX
 cd ReconX
 chmod +x ReconX
 ./ReconX --help
@@ -133,7 +134,8 @@ ReconX Desktop v1.1.0 is the optional PySide6 GUI edition. It complements the CL
 2. Extract the archive and enter the extracted folder:
 
    ```bash
-   tar -xzf ReconX-Desktop-Linux-x64.tar.gz
+   mkdir ReconX-Desktop-Linux-x64
+   tar -xzf ReconX-Desktop-Linux-x64.tar.gz -C ReconX-Desktop-Linux-x64
    cd ReconX-Desktop-Linux-x64
    ```
 
