@@ -202,7 +202,7 @@ class ScanWorker(QObject):
             functions = {
                 "dns": lambda: {"records": lookup_dns_records(target, timeout=timeout)},
                 "whois": lambda: {"whois": lookup_whois(target, timeout=timeout)},
-                "subdomains": lambda: {"source": "crt.sh (Certificate Transparency)", "subdomains": discover_subdomains_resilient(target, timeout=max(timeout, 15))},
+                "subdomains": lambda: {"source": "crt.sh and SSLMate Cert Spotter (Certificate Transparency)", "subdomains": discover_subdomains_resilient(target, timeout=max(timeout, 15))},
                 "tls": lambda: {"tls": inspect_tls_certificate(target, timeout=timeout)},
                 "http-headers": lambda: {"http_security_headers": inspect_http_security_headers(target, timeout=timeout)},
                 "tech": lambda: {"technology_fingerprint": fingerprint_web_technologies(target, timeout=timeout)},
@@ -224,11 +224,11 @@ class ScanWorker(QObject):
                 except Exception as exc:
                     if key == "subdomains":
                         warning = (
-                            "crt.sh unavailable after retries; continuing without "
+                            "All Certificate Transparency providers unavailable after retries; continuing without "
                             f"Certificate Transparency results: {exc}"
                         )
                         results[key] = {
-                            "source": "crt.sh (Certificate Transparency)",
+                            "source": "crt.sh and SSLMate Cert Spotter (Certificate Transparency)",
                             "subdomains": [],
                             "warning": warning,
                         }
