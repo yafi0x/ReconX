@@ -190,6 +190,14 @@ export CERTSPOTTER_API_KEY="your-api-key"
 
 Do not commit API keys or paste them into issue reports. Discovery can still use unauthenticated Cert Spotter access subject to its rate limits.
 
+### Certificate Transparency troubleshooting
+
+- If one provider is unavailable, ReconX can retain results from the other provider.
+- If both providers fail, the CLI displays a warning and records the provider error in the JSON report.
+- An empty result does not prove that a domain has no subdomains; Certificate Transparency data may be incomplete or delayed.
+- If Cert Spotter rate-limits unauthenticated requests, configure an API key or retry later.
+- Keep TLS certificate verification enabled. Investigate certificate-chain or trust-store problems rather than disabling verification.
+
 Application logs are written to `reports/reconx.log`. If an unexpected application error occurs, check this log for diagnostic details.
 
 ## Testing
