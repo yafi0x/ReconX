@@ -95,7 +95,7 @@ python -m pip install -r requirements.txt
 
 ReconX also provides an optional PySide6 desktop application with the same six reconnaissance modules and JSON/HTML reporting.
 
-- **Windows and Linux standalone builds:** open [GitHub Actions](https://github.com/yafi0x/ReconX/actions/workflows/build-desktop.yml), select the latest successful **Build ReconX Desktop** run on `main`, and download the `ReconX-Desktop-Windows-x64` or `ReconX-Desktop-Linux-x64` artifact.
+- **Latest standalone release (recommended):** download the Windows x64 ZIP or Linux x64 TAR.GZ from [GitHub Releases](https://github.com/yafi0x/ReconX/releases/latest). Development builds are also available from [GitHub Actions](https://github.com/yafi0x/ReconX/actions/workflows/build-desktop.yml).
 - **Windows:** extract the ZIP archive and run `ReconX-Desktop.exe`.
 - **Linux:** extract the TAR.GZ archive and run `./install.sh` to install for the current user. The installer creates an application-menu entry. You can also run `./ReconX-Desktop` directly from the extracted folder.
 - **From source:** install `requirements-gui.txt` in your virtual environment, then run `python -m reconx.gui`.
