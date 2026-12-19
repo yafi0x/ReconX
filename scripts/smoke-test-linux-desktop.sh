@@ -6,7 +6,7 @@ PACKAGE_DIR=$(CDPATH= cd -- "$PACKAGE_DIR" && pwd)
 INSTALLER="$PACKAGE_DIR/install.sh"
 EXECUTABLE="$PACKAGE_DIR/ReconX-Desktop"
 
-for required in "$EXECUTABLE" "$PACKAGE_DIR/reconx-logo-1024.png" "$INSTALLER"; do
+for required in "$EXECUTABLE" "$PACKAGE_DIR/reconx-logo-1024.png" "$INSTALLER" "$PACKAGE_DIR/uninstall.sh" "$PACKAGE_DIR/README.md" "$PACKAGE_DIR/LICENSE"; do
     if [ ! -f "$required" ]; then
         echo "Required Linux desktop package file is missing: $required" >&2
         exit 1
