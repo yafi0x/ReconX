@@ -1,6 +1,6 @@
 # Installation
 
-## Requirements
+## Source installation requirements
 
 - Python 3.10 or newer
 - Windows or Linux
