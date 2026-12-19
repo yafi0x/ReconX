@@ -222,9 +222,22 @@ class ScanWorker(QObject):
                     self.progress.emit(key, "complete", index, len(self.selected))
                     self.log.emit(f"✓ {title}: complete")
                 except Exception as exc:
-                    errors[key] = str(exc)
-                    self.progress.emit(key, "failed", index, len(self.selected))
-                    self.log.emit(f"× {title}: {exc}")
+                    if key == "subdomains":
+                        warning = (
+                            "crt.sh unavailable after retries; continuing without "
+                            f"Certificate Transparency results: {exc}"
+                        )
+                        results[key] = {
+                            "source": "crt.sh (Certificate Transparency)",
+                            "subdomains": [],
+                            "warning": warning,
+                        }
+                        self.progress.emit(key, "complete", index, len(self.selected))
+                        self.log.emit(f"⚠ {title}: {warning}")
+                    else:
+                        errors[key] = str(exc)
+                        self.progress.emit(key, "failed", index, len(self.selected))
+                        self.log.emit(f"× {title}: {exc}")
 
             if not results and not errors:
                 raise RuntimeError("No modules were selected.")
