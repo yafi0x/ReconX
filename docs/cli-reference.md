@@ -23,7 +23,7 @@ Choose exactly one lookup option per run. They are mutually exclusive.
 | --- | --- | --- |
 | `--dns` | Query A, AAAA, MX, NS, and TXT records. | Domain |
 | `--whois` | Retrieve available domain registration data. | Domain |
-| `--subdomains` | Find names listed in public Certificate Transparency data from crt.sh. | Domain |
+| `--subdomains` | Aggregate publicly logged names from crt.sh and SSLMate Cert Spotter Certificate Transparency data. | Domain |
 | `--tls` | Inspect the TLS certificate on port 443. | Domain or IP |
 | `--http-headers` | Inspect common security headers from the HTTPS endpoint. | Domain or IP |
 | `--tech` | Fingerprint technologies from public HTTPS response headers and page signatures. | Domain or IP |
