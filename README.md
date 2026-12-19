@@ -22,7 +22,7 @@ Built with Python and Rich, ReconX is designed to be understandable, extensible,
 | --- | --- |
 | **DNS lookup** | Retrieves A, AAAA, MX, NS, and TXT records for a domain. |
 | **WHOIS lookup** | Retrieves available domain registration information. |
-| **Passive subdomain discovery** | Collects publicly listed subdomains from Certificate Transparency data (crt.sh). It does not perform active brute-force discovery. |
+| **Passive subdomain discovery** | Aggregates publicly logged names from crt.sh and SSLMate Cert Spotter. Provider failures are handled independently; it does not perform active brute-force discovery. |
 | **TLS inspection** | Connects to the target on port 443 and inspects its TLS certificate details. |
 | **HTTP security headers** | Checks common browser security headers returned by the target's HTTPS endpoint and reports which are present or missing. |
 | **Web technology fingerprinting** | Identifies likely web servers, CMSs, frameworks, libraries, and analytics tools from public HTTPS response clues. |
@@ -35,7 +35,7 @@ Built with Python and Rich, ReconX is designed to be understandable, extensible,
 
 - Clear, colorized terminal output powered by [Rich](https://github.com/Textualize/rich).
 - Helpful CLI descriptions, examples, and version information.
-- Configurable request timeout, thread limit, and report output directory.
+- Configurable request timeout and report output directory.
 - Custom JSON report path with the matching HTML report saved alongside it.
 - Graceful handling of expected errors, unexpected failures, and keyboard interruption.
 
@@ -174,7 +174,21 @@ HTTP security-header results show whether each checked header was present and it
 
 ## Configuration and logs
 
-ReconX reads its settings from `config/settings.json`. The configuration controls application options such as request timeout, maximum threads, and report output directory.
+ReconX reads its settings from `config/settings.json`. The active settings include the request timeout and report output directory. `max_threads` is retained in the configuration for compatibility but is not currently used to create worker threads.
+
+Passive subdomain discovery queries crt.sh and SSLMate Cert Spotter. Cert Spotter supports an optional API key through the `CERTSPOTTER_API_KEY` environment variable. Set it for the current PowerShell session on Windows:
+
+```powershell
+$env:CERTSPOTTER_API_KEY = "your-api-key"
+```
+
+Or for the current shell on Linux/macOS:
+
+```bash
+export CERTSPOTTER_API_KEY="your-api-key"
+```
+
+Do not commit API keys or paste them into issue reports. Discovery can still use unauthenticated Cert Spotter access subject to its rate limits.
 
 Application logs are written to `reports/reconx.log`. If an unexpected application error occurs, check this log for diagnostic details.
 
