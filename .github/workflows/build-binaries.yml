@@ -11,8 +11,8 @@ permissions:
 
 jobs:
   build:
-    name: Build (\${{ matrix.os }})
-    runs-on: \${{ matrix.os }}
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -54,24 +54,24 @@ jobs:
       - name: Smoke-test packaged CLI (Windows)
         if: runner.os == 'Windows'
         env:
-          ARCHIVE: \${{ matrix.archive }}
+          ARCHIVE: ${{ matrix.archive }}
         run: python scripts/smoke-test-cli.py "$env:ARCHIVE" --network-tests
       - name: Smoke-test packaged CLI (Linux)
         if: runner.os == 'Linux'
         env:
-          ARCHIVE: \${{ matrix.archive }}
+          ARCHIVE: ${{ matrix.archive }}
         run: python scripts/smoke-test-cli.py "$ARCHIVE" --network-tests
       - name: Generate SHA256 checksum
         env:
-          ARCHIVE: \${{ matrix.archive }}
+          ARCHIVE: ${{ matrix.archive }}
         run: |
           python -c "import hashlib,os,pathlib; p=pathlib.Path(os.environ['ARCHIVE']); h=hashlib.sha256(p.read_bytes()).hexdigest(); pathlib.Path(str(p)+'.sha256').write_text(f'{h}  {p.name}\n', encoding='ascii')"
       - name: Upload build package and checksum
         uses: actions/upload-artifact@v6
         with:
-          name: \${{ matrix.archive }}
+          name: ${{ matrix.archive }}
           path: |
-            \${{ matrix.archive }}
-            \${{ matrix.archive }}.sha256
+            ${{ matrix.archive }}
+            ${{ matrix.archive }}.sha256
           if-no-files-found: error
           retention-days: 30
