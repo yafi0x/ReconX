@@ -13,10 +13,10 @@ Download the matching archive from the [ReconX v1.0.0 release](https://github.co
 **Windows PowerShell**
 
 ```powershell
-Expand-Archive .\\ReconX-Windows-x64.zip -DestinationPath .\\ReconX
-cd .\\ReconX
-.\\ReconX.exe --help
-.\\ReconX.exe --version
+Expand-Archive .\ReconX-Windows-x64.zip -DestinationPath .\ReconX
+cd .\ReconX
+.\ReconX.exe --help
+.\ReconX.exe --version
 ```
 
 **Linux**
