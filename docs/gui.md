@@ -40,7 +40,41 @@ Scans run in a background Qt thread so the interface remains responsive. Relativ
 
 DNS, WHOIS, and passive subdomain discovery require a domain name. TLS inspection, HTTP security-header inspection, and technology fingerprinting accept a domain or IP address according to the existing module behavior.
 
-## Standalone release installation\n\nThe v1.1.0 release provides standalone x64 packages. Python is not required. Download the appropriate archive and verify its SHA256 checksum before launching it.\n\n### Windows\n\n1. Download `ReconX-Desktop-Windows-x64.zip` from the [v1.1.0 release](https://github.com/yafi0x/ReconX/releases/tag/v1.1.0).\n2. In File Explorer, right-click the ZIP and choose **Extract All**.\n3. Open the extracted folder and run `ReconX-Desktop.exe`. The application icon is embedded in the Windows executable.\n4. If SmartScreen says Windows protected your PC, first verify the checksum and that the download came from the official repository. If you trust the verified file, choose **More info** then **Run anyway**. The binary is unsigned, so Windows may show this warning. Do not bypass warnings for files from untrusted sources.\n\n### Linux\n\n1. Download `ReconX-Desktop-Linux-x64.tar.gz` from the [v1.1.0 release](https://github.com/yafi0x/ReconX/releases/tag/v1.1.0).\n2. Extract it and enter the extracted directory:\n\n   ```bash\n   tar -xzf ReconX-Desktop-Linux-x64.tar.gz\n   cd ReconX-Desktop-Linux-x64\n   ```\n\n3. Make the installer executable if needed and install for the current user (no `sudo` required):\n\n   ```bash\n   chmod +x install.sh\n   ./install.sh\n   ```\n\n4. Launch **ReconX Desktop** from your applications menu. The installer places the executable and icon under `${XDG_DATA_HOME:-~/.local/share}/reconx` and creates a `.desktop` entry under the matching `applications` directory.\n5. To launch it directly from the extracted package instead, run `chmod +x ReconX-Desktop && ./ReconX-Desktop`.\n6. To uninstall, run the installed uninstaller at `${XDG_DATA_HOME:-~/.local/share}/reconx/uninstall.sh`, or run the included `./uninstall.sh` from the extracted package. Both remove only ReconX-owned files and preserve unrelated files.\n\nIf the GUI fails to start on a minimal Linux distribution, install the Qt/X11 runtime libraries required by your distribution (including xcb platform dependencies). The release is built on Ubuntu 22.04; other distributions may require additional system libraries.\n\n## Build a standalone Windows application
+## Standalone release installation
+
+The v1.1.0 release provides standalone x64 packages. Python is not required. Download the appropriate archive and verify its SHA256 checksum before launching it.
+
+### Windows
+
+1. Download `ReconX-Desktop-Windows-x64.zip` from the [v1.1.0 release](https://github.com/yafi0x/ReconX/releases/tag/v1.1.0).
+2. In File Explorer, right-click the ZIP and choose **Extract All**.
+3. Open the extracted folder and run `ReconX-Desktop.exe`. The application icon is embedded in the Windows executable.
+4. If SmartScreen says Windows protected your PC, first verify the checksum and that the download came from the official repository. If you trust the verified file, choose **More info** then **Run anyway**. The binary is unsigned, so Windows may show this warning. Do not bypass warnings for files from untrusted sources.
+
+### Linux
+
+1. Download `ReconX-Desktop-Linux-x64.tar.gz` from the [v1.1.0 release](https://github.com/yafi0x/ReconX/releases/tag/v1.1.0).
+2. Extract it and enter the extracted directory:
+
+   ```bash
+   tar -xzf ReconX-Desktop-Linux-x64.tar.gz
+   cd ReconX-Desktop-Linux-x64
+   ```
+
+3. Make the installer executable if needed and install for the current user (no `sudo` required):
+
+   ```bash
+   chmod +x install.sh
+   ./install.sh
+   ```
+
+4. Launch **ReconX Desktop** from your applications menu. The installer places the executable and icon under `${XDG_DATA_HOME:-~/.local/share}/reconx` and creates a `.desktop` entry under the matching `applications` directory.
+5. To launch it directly from the extracted package instead, run `chmod +x ReconX-Desktop && ./ReconX-Desktop`.
+6. To uninstall, run the installed uninstaller at `${XDG_DATA_HOME:-~/.local/share}/reconx/uninstall.sh`, or run the included `./uninstall.sh` from the extracted package. Both remove only ReconX-owned files and preserve unrelated files.
+
+If the GUI fails to start on a minimal Linux distribution, install the Qt/X11 runtime libraries required by your distribution (including xcb platform dependencies). The release is built on Ubuntu 22.04; other distributions may require additional system libraries.
+
+## Build a standalone Windows application
 
 The GitHub Actions workflow `.github/workflows/build-desktop.yml` builds a standalone Windows executable with PyInstaller and uploads it as the `ReconX-Desktop-Windows-x64.zip` workflow artifact.
 
