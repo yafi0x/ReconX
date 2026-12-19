@@ -303,6 +303,8 @@ ReconX/
 │   └── reports.md
 ├── scripts/
 │   ├── install-linux.sh
+│   ├── uninstall-linux.sh
+│   ├── smoke-test-cli.py
 │   └── smoke-test-linux-desktop.sh
 ├── reconx/
 │   ├── __init__.py
@@ -338,6 +340,7 @@ ReconX/
 ├── reconx-banner.png
 ├── reconx-logo-1024.png
 ├── requirements-build.txt
+├── requirements-cli-build.txt
 ├── requirements-gui.txt
 └── requirements.txt
 ```
