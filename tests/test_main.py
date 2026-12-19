@@ -279,18 +279,23 @@ def test_main_rejects_ip_for_subdomain_discovery(monkeypatch, cli_dependencies):
     lookup.assert_not_called()
 
 
-def test_main_returns_error_when_subdomain_discovery_fails(
+def test_main_warns_and_saves_report_when_ct_provider_is_unavailable(
     monkeypatch, cli_dependencies
 ):
     monkeypatch.setattr(
         sys, "argv", ["reconx", "--target", "example.com", "--subdomains"]
     )
-    lookup = Mock(side_effect=main_module.SubdomainDiscoveryError("service unavailable"))
+    lookup = Mock(side_effect=main_module.SubdomainDiscoveryError("HTTP Error 502"))
     monkeypatch.setattr(main_module, "discover_subdomains", lookup)
 
     result = main_module.main()
 
-    assert result == 1
+    assert result == 0
+    report_path = main_module.Path(main_module.load_config.return_value["output_dir"]) / "example.com-subdomains.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert report["subdomains"] == []
+    assert report["warning"] == "HTTP Error 502"
+    cli_dependencies.warning.assert_called_once()
 
 def test_main_runs_tls_inspection(monkeypatch, cli_dependencies):
     monkeypatch.setattr(
