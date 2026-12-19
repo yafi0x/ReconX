@@ -7,7 +7,7 @@ on:
     tags: ["v1.0.*"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -66,6 +66,20 @@ jobs:
           ARCHIVE: ${{ matrix.archive }}
         run: |
           python -c "import hashlib,os,pathlib; p=pathlib.Path(os.environ['ARCHIVE']); h=hashlib.sha256(p.read_bytes()).hexdigest(); pathlib.Path(str(p)+'.sha256').write_text(f'{h}  {p.name}\n', encoding='ascii')"
+      - name: Upload assets to the tagged GitHub Release (Windows)
+        if: runner.os == 'Windows' && startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARCHIVE: ${{ matrix.archive }}
+        run: gh release upload "$env:GITHUB_REF_NAME" "$env:ARCHIVE" "$($env:ARCHIVE).sha256" --clobber
+
+      - name: Upload assets to the tagged GitHub Release (Linux)
+        if: runner.os == 'Linux' && startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARCHIVE: ${{ matrix.archive }}
+        run: gh release upload "$GITHUB_REF_NAME" "$ARCHIVE" "$ARCHIVE.sha256" --clobber
+
       - name: Upload build package and checksum
         uses: actions/upload-artifact@v6
         with:
