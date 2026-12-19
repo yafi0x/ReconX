@@ -6,7 +6,32 @@
 - Windows or Linux
 - Internet access for network lookups
 
-## Standalone CLI releases (no Python installation required)\n\nDownload the matching archive from the [ReconX v1.0.0 release](https://github.com/yafi0x/ReconX/releases/tag/v1.0.0). Extract it, then run the executable from the extracted directory. The archive contains the executable, `README.md`, `LICENSE`, and `settings.json.example`.\n\n**Windows PowerShell**\n\n```powershell\nExpand-Archive .\\ReconX-Windows-x64.zip -DestinationPath .\\ReconX\ncd .\\ReconX\n.\\ReconX.exe --help\n.\\ReconX.exe --version\n```\n\n**Linux**\n\n```bash\ntar -xzf ReconX-Linux-x64.tar.gz\ncd ReconX\nchmod +x ReconX\n./ReconX --help\n./ReconX --version\n```\n\nThe executable names above match the current build outputs. Verify the archive's `.sha256` file before running a downloaded binary.\n\n## 1. Clone the repository
+## Standalone CLI releases (no Python installation required)
+
+Download the matching archive from the [ReconX v1.0.0 release](https://github.com/yafi0x/ReconX/releases/tag/v1.0.0). Extract it, then run the executable from the extracted directory. The archive contains the executable, `README.md`, `LICENSE`, and `settings.json.example`.
+
+**Windows PowerShell**
+
+```powershell
+Expand-Archive .\\ReconX-Windows-x64.zip -DestinationPath .\\ReconX
+cd .\\ReconX
+.\\ReconX.exe --help
+.\\ReconX.exe --version
+```
+
+**Linux**
+
+```bash
+tar -xzf ReconX-Linux-x64.tar.gz
+cd ReconX
+chmod +x ReconX
+./ReconX --help
+./ReconX --version
+```
+
+The executable names above match the current build outputs. Verify the archive's `.sha256` file before running a downloaded binary.
+
+## 1. Clone the repository
 
 ```bash
 git clone https://github.com/yafi0x/ReconX.git
