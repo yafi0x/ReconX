@@ -81,7 +81,7 @@ The GitHub Actions workflow `.github/workflows/build-desktop.yml` builds a stand
 
 The desktop build is separate from the existing CLI packages. Optional GUI dependencies are kept in `requirements-gui.txt`, and bounded PyInstaller build dependencies are listed in `requirements-build.txt`. Installing the CLI requirements does not install PySide6.
 
-The Linux workflow artifact includes `install.sh`. Extract the archive and run `./install.sh` to install the executable and icon under the current user's data directory and create a working application-menu entry. The executable can also be launched directly from the extracted package with `./ReconX-Desktop`.
+The Linux workflow package includes `install.sh` and `uninstall.sh`. Extract the archive and run `./install.sh` to install the executable and icon under the current user's data directory and create a working application-menu entry. The executable can also be launched directly from the extracted package with `./ReconX-Desktop`.
 
 ## Download the latest desktop build
 
@@ -92,11 +92,11 @@ The desktop workflow runs automatically for relevant changes on `main` and pull 
 3. Download the Windows or Linux artifact from the run's **Artifacts** section.
 4. Extract it and launch the platform executable. On Linux, run `./install.sh` for a per-user application-menu entry.
 
-Workflow artifacts are temporary CI downloads, not versioned GitHub Releases. A tagged public release should be created only after the downloaded applications have been tested on clean Windows and Linux machines.
+Pull-request and main-branch builds are available as temporary workflow artifacts. Versioned desktop releases are built from `v1.1.x` tags; the workflow attaches both platform archives and their `.sha256` checksum files to the matching GitHub Release. Test the downloaded packages on clean Windows and Linux machines before publishing a new version.
 
 ## Build validation
 
-The desktop workflow installs the optional GUI dependencies, runs the full test suite (including the PySide6 GUI tests), smoke-tests the GUI, and builds both standalone applications. The Linux job additionally runs the installer in an isolated temporary home directory and checks that the installed executable launches with Qt's offscreen platform. The Windows job checks that the packaged application remains running after startup.
+The desktop workflow installs the optional GUI dependencies, runs the full test suite (including the PySide6 GUI tests), smoke-tests the GUI, and builds both standalone applications. The Linux job launches the packaged executable outside the repository, installs it under a temporary home directory containing spaces, validates the `.desktop` entry, launches the installed app, and verifies clean uninstall. The Windows job checks that the packaged application remains running after startup.
 
 
 ## Responsible use
