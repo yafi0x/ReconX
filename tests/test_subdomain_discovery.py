@@ -195,16 +195,23 @@ def test_tls_uses_certifi_ca_bundle(monkeypatch):
     ])
     monkeypatch.setattr(discovery, "urlopen", opener)
     monkeypatch.setattr(discovery.certifi, "where", lambda: "/test/ca-bundle.pem")
+    context = Mock()
+    context.verify_mode = discovery.ssl.CERT_REQUIRED
+    context.check_hostname = True
+    create_context = Mock(return_value=context)
+    monkeypatch.setattr(discovery.ssl, "create_default_context", create_context)
 
     discover_subdomains("example.com", retry_delay=0)
 
-    context = opener.call_args_list[0].kwargs["context"]
+    create_context.assert_called_with(cafile="/test/ca-bundle.pem")
+    assert opener.call_args_list[0].kwargs["context"] is context
     assert context.verify_mode == discovery.ssl.CERT_REQUIRED
     assert context.check_hostname is True
     assert opener.call_args_list[0].kwargs["timeout"] == discovery.DEFAULT_TIMEOUT
 
 
 def test_provider_logs_zero_results_and_success(caplog, monkeypatch):
+    caplog.set_level("INFO")
     opener = Mock(side_effect=[FakeResponse(b"[]"), FakeResponse(b"[]")])
     monkeypatch.setattr("reconx.subdomain_discovery.urlopen", opener)
 
