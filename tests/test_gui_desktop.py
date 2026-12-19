@@ -293,3 +293,35 @@ def test_scan_history_is_persisted_and_openable(qapp, monkeypatch, tmp_path):
     window.open_history_row(0, 3)
     assert opened == [str(html_path)]
     window.close()
+
+
+def test_reports_can_be_exported_as_json_and_html(qapp, monkeypatch, tmp_path):
+    window, _ = make_window(monkeypatch, tmp_path)
+    source_json = tmp_path / "source.json"
+    source_html = tmp_path / "source.html"
+    source_json.write_text('{"target": "example.com"}', encoding="utf-8")
+    source_html.write_text("<html>ReconX report</html>", encoding="utf-8")
+    window.json_path = str(source_json)
+    window.html_path = str(source_html)
+    monkeypatch.setattr(gui.QMessageBox, "information", lambda *args, **kwargs: None)
+
+    json_destination = tmp_path / "exported-json"
+    monkeypatch.setattr(
+        gui.QFileDialog,
+        "getSaveFileName",
+        lambda *args, **kwargs: (str(json_destination), "JSON report (*.json)"),
+    )
+    window.export_report()
+    exported_json = json_destination.with_suffix(".json")
+    assert exported_json.read_bytes() == source_json.read_bytes()
+
+    html_destination = tmp_path / "exported-html"
+    monkeypatch.setattr(
+        gui.QFileDialog,
+        "getSaveFileName",
+        lambda *args, **kwargs: (str(html_destination), "HTML report (*.html)"),
+    )
+    window.export_report()
+    exported_html = html_destination.with_suffix(".html")
+    assert exported_html.read_bytes() == source_html.read_bytes()
+    window.close()
