@@ -13,6 +13,6 @@ if [ -f "$DESKTOP_FILE" ] &&
    grep -F "Exec=\"$APP_DIR/ReconX-Desktop\"" "$DESKTOP_FILE" >/dev/null 2>&1; then
     rm -f "$DESKTOP_FILE"
 fi
-rm -f "$APP_DIR/ReconX-Desktop" "$APP_DIR/reconx-logo-1024.png" "$APP_DIR/uninstall.sh"
+rm -f "$APP_DIR/ReconX-Desktop" "$APP_DIR/reconx-logo-1024.png" "$APP_DIR/.reconx-install" "$APP_DIR/uninstall.sh"
 rmdir "$APP_DIR" 2>/dev/null || true
 printf '%s\n' "ReconX Desktop uninstalled for the current user."
