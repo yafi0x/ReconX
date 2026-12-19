@@ -257,3 +257,38 @@ def test_theme_switching_updates_every_page_and_application_style(
     assert all(button.text() == "☼" for button in window.theme_buttons)
     assert window.theme_button.text() == "Switch to light theme"
     window.close()
+
+
+def test_scan_history_is_persisted_and_openable(qapp, monkeypatch, tmp_path):
+    window, data_dir = make_window(monkeypatch, tmp_path)
+    json_path = tmp_path / "reports" / "example.json"
+    html_path = tmp_path / "reports" / "example.html"
+    json_path.parent.mkdir(parents=True)
+    json_path.write_text('{"target": "example.com"}', encoding="utf-8")
+    html_path.write_text("<html>report</html>", encoding="utf-8")
+    opened = []
+    monkeypatch.setattr(
+        gui.QDesktopServices,
+        "openUrl",
+        lambda url: opened.append(url.toLocalFile()) or True,
+    )
+    report = {
+        "target": "example.com",
+        "generated_at": "2026-12-19T00:00:00+00:00",
+        "modules": {"dns": {"records": {}}},
+    }
+
+    window.save_history(report, str(json_path), str(html_path))
+
+    history = __import__("json").loads(
+        (data_dir / "history.json").read_text(encoding="utf-8")
+    )
+    assert history[0]["target"] == "example.com"
+    assert history[0]["json"] == str(json_path)
+    assert history[0]["html"] == str(html_path)
+    assert window.history_table.rowCount() == 1
+    assert window.history_table.item(0, 0).text() == "example.com"
+
+    window.open_history_row(0, 3)
+    assert opened == [str(html_path)]
+    window.close()
