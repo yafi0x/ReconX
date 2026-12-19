@@ -293,11 +293,11 @@ def main():
         try:
             subdomains = discover_subdomains(target, timeout=config["timeout"])
         except SubdomainDiscoveryError as error:
-            # crt.sh is optional; a provider outage must not abort this operation.
+            # CT providers are optional; if all are unavailable, report the provider failure.
             subdomains = []
             subdomain_warning = str(error)
             console.print(
-                f"[bold yellow]Warning: crt.sh unavailable after retries; "
+                f"[bold yellow]Warning: all Certificate Transparency providers unavailable after retries; "
                 f"continuing without CT results:[/bold yellow] {error}"
             )
             logger.warning("Certificate Transparency discovery unavailable: %s", error)
@@ -317,7 +317,7 @@ def main():
         report = {
             "tool": "ReconX",
             "module": "Passive subdomain discovery",
-            "source": "crt.sh (Certificate Transparency)",
+            "source": "crt.sh and SSLMate Cert Spotter (Certificate Transparency)",
             "target": target,
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "subdomains": subdomains,
