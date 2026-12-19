@@ -263,10 +263,7 @@ Application logs are written to `reports/reconx.log`. If an unexpected applicati
 
 The published standalone binaries are unsigned. Windows SmartScreen or antivirus software may display a warning. Verify the SHA256 digest shown on the GitHub release asset before running a downloaded archive, or build ReconX from source.
 
-Current v1.1.0 asset SHA256 digests:
-
-- **Windows x64 ZIP:** `7a87b8ae7cceece17dfcfefeedd7b95e674947c1b465ef4dc12f3a1b3b24a783`
-- **Linux x64 TAR.GZ:** `dd95ab7b146079b6e1f0d941408dfab4b220e3bbbff3ec14c43f9b9c7e452b9e`
+SHA256 checksum files are attached to the corresponding GitHub Release assets. Download the matching `.sha256` file and verify the archive before running it.
 
 ## Testing
 
