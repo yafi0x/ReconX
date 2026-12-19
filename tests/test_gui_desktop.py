@@ -185,7 +185,7 @@ def test_scan_worker_runs_all_modules_and_writes_reports(monkeypatch, tmp_path):
     expected = {
         "dns": {"records": {"A": ["192.0.2.10"]}},
         "whois": {"whois": {"registrar": "Example Registrar"}},
-        "subdomains": {"source": "crt.sh (Certificate Transparency)", "subdomains": ["www.example.com"]},
+        "subdomains": {"source": "crt.sh and SSLMate Cert Spotter (Certificate Transparency)", "subdomains": ["www.example.com"]},
         "tls": {"tls": {"issuer": "Example CA"}},
         "http-headers": {"http_security_headers": {"status_code": 200, "headers": {}}},
         "tech": {"technology_fingerprint": {"status_code": 200, "technologies": []}},
