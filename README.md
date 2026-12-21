@@ -84,7 +84,7 @@ chmod +x ReconX
 ./ReconX --version
 ```
 
-The confirmed executable names are `ReconX.exe` on Windows and `ReconX` on Linux. Verify the matching `.sha256` release asset before running a downloaded archive.
+The confirmed executable names are `ReconX.exe` on Windows and `ReconX` on Linux. Verify the matching checksum file from the [v1.0.0 checksum directory](checksums/v1.0.0/) before running a downloaded archive.
 
 Clone the repository:
 
@@ -265,7 +265,7 @@ Application logs are written to `reports/reconx.log`. If an unexpected applicati
 
 The published standalone binaries are unsigned. Windows SmartScreen or antivirus software may display a warning. Verify the SHA256 digest shown on the GitHub release asset before running a downloaded archive, or build ReconX from source.
 
-SHA256 checksum files are attached to the corresponding GitHub Release assets. Download the matching `.sha256` file and verify the archive before running it.
+SHA256 checksum files for the v1.0.0 CLI archives are maintained in the repository: [Windows ZIP checksum](checksums/v1.0.0/ReconX-Windows-x64.zip.sha256) and [Linux TAR.GZ checksum](checksums/v1.0.0/ReconX-Linux-x64.tar.gz.sha256). The v1.1.1 desktop release includes its own checksum assets. Verify the matching file before running a downloaded archive.
 
 ## Testing
 
