@@ -30,7 +30,22 @@ chmod +x ReconX
 ./ReconX --version
 ```
 
-The executable names above match the current build outputs. Verify the archive's `.sha256` file before running a downloaded binary.
+The executable names above match the current build outputs. The v1.0.0 checksum files are maintained in the repository: [Windows ZIP checksum](../checksums/v1.0.0/ReconX-Windows-x64.zip.sha256) and [Linux TAR.GZ checksum](../checksums/v1.0.0/ReconX-Linux-x64.tar.gz.sha256). Verify the archive before running it.
+
+**Windows PowerShell** (run from the folder containing the ZIP and checksum file):
+
+```powershell
+(Get-FileHash .\ReconX-Windows-x64.zip -Algorithm SHA256).Hash.ToLower()
+Get-Content .\ReconX-Windows-x64.zip.sha256
+```
+
+Compare the two hashes; they must match.
+
+**Linux** (run from the folder containing the TAR.GZ and checksum file):
+
+```bash
+sha256sum -c ReconX-Linux-x64.tar.gz.sha256
+```
 
 ## 1. Clone the repository
 
